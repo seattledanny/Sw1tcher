@@ -1,0 +1,159 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "y2k-chrome",
+  "name": "Y2K Chrome",
+  "group": "2027 trends",
+  "mode": "dark",
+  "trend": "Y2K retro / chrome",
+  "default": false,
+  "inspiredBy": "Y2K retro: chrome type, airbrushed gradients",
+  "blurb": "Liquid chrome bands, pink glints, italic Futura caps.",
+  "colors": {
+    "bar": "#0d0f14",
+    "accent": "#c9d6ff",
+    "titleFill": "#3a4252",
+    "text": "#f2f5ff",
+    "titleText": "#ffffff",
+    "alert": "#ff4fd8",
+    "alertFill": "#8a0f72",
+    "onAlert": "#ffffff",
+    "ground": "#08090c",
+    "meter": "#ff9ff3",
+    "status": "#c9d6ff"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 10,
+      "search": 22,
+      "tabs": 22,
+      "button": 22,
+      "icon": 18,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 12,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "chrome",
+    "area": "bar+title",
+    "strength": 55,
+    "speed": 30,
+    "scale": 50,
+    "colors": [
+      "#ffffff",
+      "#7d8cff",
+      "#ff9ff3"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0.3,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "glow",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "explode",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "warp",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "holo",
+      "ms": 450
+    },
+    "trail": "glow",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "Futura, 'Avenir Next', sans-serif",
+    "nameCase": "upper",
+    "nameTracking": 0.02,
+    "nameStyle": "italic"
+  },
+  "derived": {
+    "panel": "#14161b",
+    "raised": "#1f2127",
+    "line": "#3b3d43",
+    "line2": "#6d7077",
+    "text2": "#d7d9e3",
+    "searchFill": "#494b51",
+    "well": "#090a0e",
+    "barTop": "#1c1d22",
+    "titleTop": "#4a5160",
+    "titleDim": "#e3e5e7",
+    "chip": "#2b313d",
+    "agentBadge": "#4b5467"
+  },
+  "contrast": {
+    "min": 7.6,
+    "pairs": {
+      "text/bar": 17.6,
+      "text/barTop": 15.45,
+      "text/search": 8.01,
+      "text/tabsWell": 18.17,
+      "text/statusPill": 16.62,
+      "titleText/titleFill": 10.09,
+      "titleText/titleTop": 7.96,
+      "about(dim)/titleFill": 7.99,
+      "titleText/chip": 13.05,
+      "titleText/agentBadge": 7.6,
+      "onAlert/alertFill": 8.78
+    },
+    "fixed": [
+      "titleText #f2f5ff->#ffffff"
+    ],
+    "pass": true
+  }
+}

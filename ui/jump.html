@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher search</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="skin-map.css">
+</head>
+<body data-panel="jump" data-theme="gruvbox">
+<!-- V15 search panel (BUILD-NOTE-V15 §3, BRIDGE "V15 FINAL"): Spotlight box 800 wide (+16 px see-through sides, 8 top, 32 bottom). -->
+<div class="box sp" id="box">
+  <div class="tabs" role="tablist" aria-label="open windows or closed chats"><button type="button" class="b on" id="tOpen" role="tab" aria-selected="true" tabindex="-1">Open</button><button type="button" class="b" id="tClosed" role="tab" aria-selected="false" tabindex="-1">Closed<span class="n" id="tcn"></span></button><span class="hint"><span class="kc">tab</span> switch</span></div>
+  <div class="in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" placeholder="Search open windows" autocomplete="off" spellcheck="false" aria-label="search open windows" aria-controls="list"><span class="scope" id="cnt" aria-live="polite"></span></div>
+  <div class="list" id="list" role="listbox" aria-label="open windows and hits"></div>
+  <div class="ft"><span><span class="kc">↑↓</span>choose</span><span><span class="kc">↵</span><span id="ent">jump</span></span><span id="rc">right-click = card</span><span><span class="kc">esc</span>close</span><span class="r">🔒 all local</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const BOX=$('box'), LIST=$('list'), INP=$('q');
+const CAP=3, PRE=34;                       /* 3 hits per window, then "+N more"; keep <= 34 chars before the match */
+let query='', seq=0, res=null, expanded=new Set(), items=[], sel=0, pendingSel=null;
+let tab='open', cseq=0, cres=null;          /* 0.5.4: Open | Closed */
+
+/* machine words only with the remote extra (config.json); off = one Mac, no tags */
+const macSaid=e=>feats().remote?', '+macName(e):'';
+const lastLine=(s,e)=>{ const L=s.lines&&s.lines[e.id]; if(Array.isArray(L)&&L.length) return String(L[L.length-1]); return (e.folder||'')+(e.cmd?' · '+e.cmd:''); };
+
+/* ---------- empty box = the switcher: NEEDS YOU (hot first inside), then everyone else in `order` (pins first, hot first) ---------- */
+function drawSwitcher(s){ const L=ordered(s), top=L.filter(isNeed), rest=L.filter(e=>!isNeed(e)); items=[...top,...rest].map(e=>({e}));
+  const F=feats(s), loc=L.filter(e=>!isRemote(e)).length;
+  setText($('cnt'),L.length+' open window'+(L.length===1?'':'s')+(F.remote?' · '+loc+' on this Mac · '+(L.length-loc)+' on '+F.remoteName:''));
+  const row=(e,i)=>{ const n=s.digits&&i<9?i+1:0, p=statusPill(e), ll=lastLine(s,e);
+    return '<div class="row orow" role="option" data-i="'+i+'" data-id="'+esc(e.id)+'" aria-label="'+esc(e.title+', '+p.said+macSaid(e)+(e.tmux===false?', no tmux':'')+', looked '+fmt(e.f)+', last line: '+ll)+'">'+sparkStr(e)+
+      '<div style="min-width:0"><div class="nm">'+(n?'<span class="nb">'+n+'</span>':'')+iconStr(e)+'<span class="tx">'+esc(e.title)+'</span></div><div class="ll">'+esc(ll)+'</div></div>'+
+      '<div class="mt">'+(e.st==='idle'?'':pillStr(e,1))+macTag(e,s)+noTmuxTag(e)+'<span class="agep">'+ageBlk(e.f)+'</span>'+offMark(e)+'</div></div>'; };
+  let h='';
+  if(top.length) h+='<div class="lh"><span>Needs you · '+top.length+'</span></div>'+top.map(row).join('');
+  h+='<div class="lh"><span>'+(top.length?'Then hot first':'Open windows, hot first')+'</span></div>'+rest.map((e,i)=>row(e,i+top.length)).join('');
+  if(!L.length) h='<div class="nohit"><div class="h">No Ghostty windows open</div></div>';
+  setHTML(LIST,h); LIST.querySelectorAll('.orow').forEach(el=>{ const e=BYID.get(el.dataset.id); if(e) tint(el,heat(e.f)); }); }
+
+/* ---------- typing = one row per hit (Swift results), windows hot first, 3 per window + "+N more" ---------- */
+function hitAge(s,h,e){ if(h.k==='chat'&&h.at!=null) return Math.max(0,((s.now||Date.now())-h.at)/60000); if(h.k==='name') return e.f; return e.a!=null?e.a:e.f; }
+function drawHits(s){ const r=res, hits=Array.isArray(r.hits)?r.hits:[], q=r.q;
+  if(!hits.length){ items=[]; setText($('cnt'),'0 hits');
+    const F=feats(s), S=r.searched||{}, all=(s.entries||[]).length, nw=S.windows!=null?S.windows:all, loc=S.local!=null?S.local:(s.entries||[]).filter(e=>!isRemote(e)).length, rem=S.remote!=null?S.remote:nw-loc;
+    setHTML(LIST,'<div class="nohit"><div class="h" id="nh"></div><p>Searched all '+esc(nw)+' open windows'+(F.remote?' ('+esc(loc)+' on this Mac, '+esc(rem)+' on '+esc(F.remoteName)+')':'')+': tmux scrollback + their open chats.</p>'+(F.remote&&S.offline>0?'<p>'+esc(S.offline)+' window'+(S.offline>1?'s':'')+' on '+esc(F.remoteName)+' not reachable right now (ssh): names only.</p>':'')+'<p>Closed chats and Chrome are not searched.</p><p>⌫ to edit · Esc to close</p></div>');
+    setText($('nh'),'No match for “'+q+'”'); return; }
+  /* group (Swift sends them grouped by window, in order); keep the flat 1-based position for searchJump n */
+  const groups=[]; hits.forEach((h,k)=>{ const g=groups[groups.length-1]; if(g&&g.id===h.id) g.hits.push([h,k+1]); else groups.push({id:h.id,hits:[[h,k+1]]}); });
+  if(pendingSel!=null){ const g=groups.find(g=>g.hits.some(([,n])=>n===pendingSel)); if(g&&g.hits.findIndex(([,n])=>n===pendingSel)>=CAP) expanded.add(g.id); }
+  const tot=r.total!=null?r.total:hits.length, nw=r.windows!=null?r.windows:groups.length;
+  setText($('cnt'),tot+' hit'+(tot===1?'':'s')+' in '+nw+' window'+(nw===1?'':'s'));
+  items=[]; let h='';
+  for(const g of groups){ const e=BYID.get(g.id); if(!e) continue;
+    const show=expanded.has(g.id)?g.hits:g.hits.slice(0,CAP), more=g.hits.length-show.length, c=act(e).h.c||'var(--s6)';
+    show.forEach(([x,n],j)=>{ const i=items.length; items.push({e,h:x,n,g});
+      const nm=j===0&&x.k==='name'?markHit(x.t,x.ms,x.ml,q):esc(e.title), age=hitAge(s,x,e);
+      const said=e.title+', '+(x.k==='name'?'window name':x.t.slice(0,200))+(x.k==='chat'?', chat history':'')+macSaid(e)+', '+shortAge(age);
+      h+='<div class="hrow'+(j?' cont':'')+'" role="option" data-i="'+i+'" style="--c:'+esc(c)+'" aria-label="'+esc(said)+'">'+(show.length>1&&j?'<span class="rail"></span>':'')+
+        '<div class="wn">'+sparkStr(e)+iconStr(e,'sm')+'<b>'+nm+'</b></div><div class="ln">'+(x.k==='name'?'<span class="src">window name</span>':markHit(x.t,x.ms,x.ml,q,PRE))+'</div>'+
+        '<div class="mt">'+(x.k==='chat'?'<span class="src">chat history</span>':'')+(isNeed(e)?'<span class="tpill ask sm">needs you</span>':'')+macTag(e,s)+'<span class="age">'+esc(shortAge(age))+'</span></div></div>'; });
+    if(more>0) h+='<div class="more" data-more="'+esc(g.id)+'">+'+more+' more in '+esc(e.title)+' &nbsp;→ to show</div>'; }
+  setHTML(LIST,h);
+  if(pendingSel!=null){ const i=items.findIndex(it=>it.n===pendingSel); if(i>=0) sel=i; pendingSel=null; } }
+
+/* ---------- 0.5.4 Closed tab: one row per closed chat (this Mac + the remote Mac if set, last 30 days), newest closed first ---------- */
+function closedAge(s,mt){ return 'closed '+shortAge(Math.max(0,((s.now||Date.now())-mt)/60000)); }
+function drawClosed(s){ const r=cres; items=[];
+  const F=feats(s), where=F.remote?'this Mac and '+F.remoteName:'this Mac';
+  if(!r){ setText($('cnt'),'loading…'); setHTML(LIST,'<div class="nohit"><div class="h">Reading closed chats…</div><p>'+esc(where[0].toUpperCase()+where.slice(1))+', last 30 days.</p></div>'); return; }
+  const hits=Array.isArray(r.hits)?r.hits:[], st=r.state||{}, days=r.days||30;
+  const off=[], RN=F.remoteName; if(st.local==='loading') off.push('This Mac still loading');
+  if(F.remote){ if(st.remote==='offline') off.push(RN+' not reachable right now (ssh)'); if(st.remote==='loading') off.push(RN+' still loading'); if(st.remote==='nopython') off.push(RN+' has no Command Line Tools: no closed chats from it'); }
+  if(r.q===''){ setText($('cnt'),r.chats+' closed chat'+(r.chats===1?'':'s')+' · '+days+' days'); }
+  else setText($('cnt'),r.total+' hit'+(r.total===1?'':'s')+' in '+r.chats+' chat'+(r.chats===1?'':'s'));
+  if(!hits.length){
+    setHTML(LIST,'<div class="nohit"><div class="h" id="nh"></div><p>Claude chats closed in the last '+esc(days)+' days, '+esc(where)+'.</p>'+off.map(t=>'<p>'+esc(t)+'.</p>').join('')+'<p>⌫ to edit · Tab for open windows · Esc to close</p></div>');
+    setText($('nh'),r.q===''?'No closed chats':'No closed chat has “'+r.q+'”'); return; }
+  let h=off.length?'<div class="lh"><span>'+esc(off.join(' · '))+'</span></div>':'';
+  hits.forEach((x,i)=>{ items.push({c:x});
+    const line=x.k==='line'?markHit(x.t,x.ms,x.ml,r.q,PRE):'<span class="first">'+esc(x.first?'> '+x.first:'')+'</span>';
+    const said=x.name+(F.remote?', '+macName(x.mac):'')+', '+x.path+', '+closedAge(s,x.mt)+(x.k==='line'?', '+String(x.t).slice(0,200):'');
+    h+='<div class="crow" role="option" data-i="'+i+'" aria-label="'+esc(said)+'"><div style="min-width:0"><div class="nm">'+iconStr(x,'sm')+'<b>'+(x.k==='name'?markHit(x.name,Math.max(0,x.name.toLowerCase().indexOf(r.q.toLowerCase())),x.name.toLowerCase().includes(r.q.toLowerCase())?r.q.length:0,r.q):esc(x.name))+'</b><span class="pth">'+esc(x.path)+'</span></div>'+
+      '<div class="ln'+(x.k==='line'?'':' first')+'">'+line+'</div></div>'+
+      '<div class="mt">'+(x.count>1?'<span class="cnt">'+esc(x.count)+' hits</span>':'')+macTag(x.mac,s)+'<span class="age">'+esc(closedAge(s,x.mt))+'</span></div></div>'; });
+  setHTML(LIST,h); }
+function setTab(t,tell){ if(t===tab) return; tab=t; const c=t==='closed';
+  $('tOpen').classList.toggle('on',!c); $('tClosed').classList.toggle('on',c);
+  $('tOpen').setAttribute('aria-selected',c?'false':'true'); $('tClosed').setAttribute('aria-selected',c?'true':'false');
+  INP.placeholder=c?'Search closed chats (30 days)':'Search open windows'; INP.setAttribute('aria-label',INP.placeholder.toLowerCase());
+  if(tell!==false) post({a:'closedTab',on:c});
+  sel=0; if(c) sendClosed(); else if(query!==''){ res=null; send(); }
+  draw(); LIST.scrollTop=0; }
+function sendClosed(){ cseq++; post({a:'closedSearch',q:query,seq:cseq}); }
+
+function draw(){ const s=SNAP; if(!s) return; const typing=query!=='';
+  $('rc').classList.toggle('hidden',tab==='closed');
+  if(tab==='closed'){ setText($('ent'),'reopen'+(typing?' at the line':'')); drawClosed(s); }
+  else { setText($('ent'),typing?'jump to the line':'jump');
+  if(!typing) drawSwitcher(s); else if(res) drawHits(s);
+  else { setText($('cnt'),'searching…'); if(LIST.querySelector('.crow')){ items=[]; setHTML(LIST,'<div class="nohit"><div class="h">Searching…</div></div>'); } } }
+  sel=Math.max(0,Math.min(sel,items.length-1)); markSel(); }
+function markSel(scroll){ LIST.querySelectorAll('[data-i]').forEach(el=>{ const on=+el.dataset.i===sel; el.classList.toggle('sel',on); el.setAttribute('aria-selected',on?'true':'false'); });
+  if(scroll){ const el=LIST.querySelector('[data-i="'+sel+'"]'); if(el) el.scrollIntoView({block:'nearest'}); } }
+function send(){ seq++; post({a:'search',q:query,seq}); }
+function activate(i){ const it=items[i]; if(!it) return;
+  if(it.c){ const x=it.c; post({a:'reopen',cid:x.cid,t:x.k==='line'?x.t:'',q:cres?cres.q:''}); return; }
+  if(!it.h){ post({a:'jump',id:it.e.id}); return; }
+  const h=it.h; post({a:'searchJump',id:h.id,k:h.k,t:h.t,line:h.line,pane:h.pane,q:res.q,n:it.n,of:res.hits.length,hist:h.of}); }
+function expand(id){ if(!id||expanded.has(id)) return false; expanded.add(id); draw(); return true; }
+
+function render(s,opened){
+  if(opened){ const arg=s.arg||{}; INP.value=arg.query||''; query=INP.value; expanded=new Set(); sel=0; res=null; pendingSel=arg.sel!=null?+arg.sel:null;
+    cres=null; if(tab!=='open') setTab('open'); else post({a:'closedTab',on:false});      /* every open starts on Open */
+    if(query!=='') send(); setTimeout(()=>{ INP.focus(); INP.setSelectionRange(INP.value.length,INP.value.length); },20);
+    if(!s.reduceMotion) playOpen(BOX); }
+  draw(); if(opened) markSel(true); }
+function results(r){ if(!r||r.seq==null||r.seq<seq) return; res=r; if(tab==='open'){ draw(); markSel(true); } }
+function closedResults(r){ if(!r||r.seq==null||r.seq<cseq) return; const first=!cres; cres=r;
+  if(r.q==='') setText($('tcn'),r.chats>0?String(r.chats):'');
+  if(tab==='closed'){ draw(); markSel(first); } }
+
+INP.addEventListener('input',()=>{ query=INP.value; expanded=new Set(); sel=0; pendingSel=null;
+  if(tab==='closed'){ sendClosed(); draw(); LIST.scrollTop=0; return; }
+  send(); if(query==='') res=null; draw(); LIST.scrollTop=0; });
+$('tOpen').addEventListener('mousedown',ev=>ev.preventDefault()); $('tClosed').addEventListener('mousedown',ev=>ev.preventDefault());
+$('tOpen').addEventListener('click',()=>{ setTab('open'); INP.focus(); }); $('tClosed').addEventListener('click',()=>{ setTab('closed'); INP.focus(); });
+document.addEventListener('keydown',ev=>{ if(ev.isComposing||ev.keyCode===229) return; const k=ev.key;
+  const dm=/^Digit([1-9])$/.exec(ev.code||'');
+  if(k==='Tab'){ ev.preventDefault(); setTab(tab==='open'?'closed':'open'); return; }          /* 0.5.4 */
+  if(dm&&ev.altKey&&!ev.metaKey){ ev.preventDefault(); if(query===''&&tab==='open') activate(+dm[1]-1); return; }   /* ⌥1-9 follows the empty list (needs you first) */
+  if(k==='ArrowDown'||k==='ArrowUp'){ ev.preventDefault(); sel=Math.max(0,Math.min(items.length-1,sel+(k==='ArrowDown'?1:-1))); markSel(true); }
+  else if(k==='ArrowRight'){ const it=items[sel]; if(query&&it&&it.g&&INP.selectionStart===INP.value.length&&!expanded.has(it.g.id)&&it.g.hits.length>CAP){ ev.preventDefault(); expand(it.g.id); markSel(true); } }
+  else if(k==='Enter'){ ev.preventDefault(); activate(sel); }
+  else if(k==='Escape'){ ev.preventDefault(); post({a:'dismiss'}); } });
+/* keep the caret in the search box: clicks on rows never take focus from it */
+LIST.addEventListener('mousedown',ev=>ev.preventDefault());
+LIST.addEventListener('click',ev=>{ const m=ev.target.closest('[data-more]'); if(m){ expand(m.dataset.more); INP.focus(); return; }
+  const r=ev.target.closest('[data-i]'); if(r){ sel=+r.dataset.i; markSel(); activate(sel); } });
+LIST.addEventListener('contextmenu',ev=>{ ev.preventDefault(); const r=ev.target.closest('[data-i]'); const it=r&&items[+r.dataset.i]; if(it&&it.e) post({a:'card',id:it.e.id,x:Math.round(ev.clientX),y:Math.round(ev.clientY)}); });
+watchHeight(BOX); dismissOnOutside(BOX);
+sw1Page(render,{results,closedResults,sw1SmokeTab(){ setTab('closed',false); }});
+if(DEMO&&Q.get('tab')==='closed') setTimeout(()=>setTab('closed'),40);   /* demo/audit: start on Closed */
+</script>
+</body>
+</html>

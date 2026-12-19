@@ -1,0 +1,156 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "luminous-blue",
+  "name": "Luminous Blue",
+  "group": "2027 trends",
+  "mode": "dark",
+  "trend": "Colour of the Year 2027: Luminous Blue (WGSN x Coloro)",
+  "default": false,
+  "inspiredBy": "WGSN x Coloro Colour of the Year 2027, Luminous Blue",
+  "blurb": "Electric blue that glows from inside. The 2027 blue.",
+  "colors": {
+    "bar": "#050a24",
+    "accent": "#4f7bff",
+    "titleFill": "#1b2f9e",
+    "text": "#eef2ff",
+    "titleText": "#eef2ff",
+    "alert": "#ff5c7a",
+    "alertFill": "#8a0f2a",
+    "onAlert": "#ffffff",
+    "ground": "#03061a",
+    "meter": "#9fb6ff",
+    "status": "#9fb6ff"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 5,
+      "search": 10,
+      "tabs": 10,
+      "button": 10,
+      "icon": 14,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 28,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "glow",
+    "area": "bar+title",
+    "strength": 55,
+    "speed": 25,
+    "scale": 50,
+    "colors": [
+      "#4f7bff",
+      "#8f6bff"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0.4,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "glow",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "shockwave",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "neon",
+      "ms": 450
+    },
+    "trail": "glow",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": null,
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#0c112b",
+    "raised": "#181d36",
+    "line": "#343850",
+    "line2": "#676b80",
+    "text2": "#d2d6e5",
+    "searchFill": "#42465d",
+    "well": "#030718",
+    "barTop": "#141931",
+    "titleTop": "#2d40a6",
+    "titleDim": "#d0d7f1",
+    "chip": "#142375",
+    "agentBadge": "#2a44b9"
+  },
+  "contrast": {
+    "min": 7.15,
+    "pairs": {
+      "text/bar": 17.46,
+      "text/barTop": 15.48,
+      "text/search": 8.29,
+      "text/tabsWell": 17.93,
+      "text/statusPill": 16.61,
+      "titleText/titleFill": 9.65,
+      "titleText/titleTop": 7.84,
+      "about(dim)/titleFill": 7.54,
+      "titleText/chip": 12.3,
+      "titleText/agentBadge": 7.15,
+      "onAlert/alertFill": 9.62
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

@@ -1,0 +1,213 @@
+/* sw1tcher 0.7.0: Bar Lab look (design/v16/BAR-LAB-SPEC.md + playground/bar-lab.html, roomy layout) for the bar + title bar.
+   Every color / size comes from theme.js (--x-*), so a skin = a JSON file. Font: Geist Mono, bundled (OFL, ui/fonts). */
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{--x-bar:#1b0f0d;--x-accent:#d2412c;--x-titleFill:#6e1d14;--x-text:#fbf1c7;--x-titleText:#fff6e6;--x-alert:#ff5a47;--x-alertFill:#a8140a;--x-onAlert:#fff;
+  --x-panel:#221613;--x-raised:#2d211c;--x-line:#483c32;--x-line2:#796e5b;--x-text2:#e0d6b1;--x-searchFill:#554a3d;--x-well:#120a09;--x-titleDim:#ebd8c9;--x-chip:#51150f;--x-agentBadge:#8c281b;
+  --x-meter:#fabd2f;--x-status:#fabd2f;--x-barH:44px;--x-titleH:148px;--x-icon:56px;--x-name:32px;--x-r-chip:5px;--x-r-search:10px;--x-r-tabs:10px;--x-r-button:10px;--x-r-icon:14px;
+  --x-btnFill:100%;--x-bbw:1px;--x-rule:0px;--x-tline:0px;--x-edge:4px;--x-glow:12px;--x-gTop:6%;--x-gBot:30%;--x-bevel:10%;--x-tTop:8%;--x-tBot:30%;
+  --x-cast:8px;--x-shY:14px;--x-shB:36px;--x-shS:0px;--x-fadeH:22px;--x-shAn:.8;--x-shC:rgba(0,0,0,.8);--x-font:"Geist Mono",ui-monospace,Menlo,monospace;--x-nameW:700;
+  --x-wash:rgba(0,0,0,.24);--x-hair:rgba(255,246,230,.26)}
+body[data-panel="bar"],body[data-panel="title"]{font-family:var(--x-font);color:var(--x-text)}
+body.demo[data-panel="bar"],body.demo[data-panel="title"]{background:var(--x-ground,#282828)}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen}
+body[data-mode="light"] canvas.fx{mix-blend-mode:multiply}
+
+/* ---------- buttons (bar + title) ---------- */
+.kb{height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:var(--x-r-button);border:var(--x-bbw) solid var(--x-line2);
+  background:color-mix(in srgb,var(--x-panel) var(--x-btnFill),transparent);color:var(--x-text);font:600 14px/1 var(--x-font);white-space:nowrap;flex:none;cursor:pointer}
+.kb:hover,.kb.fh{border-color:var(--x-text)}
+.kb.on{background:var(--x-titleFill);color:var(--x-titleText);border-color:var(--x-accent);font-weight:700}
+.kbd{font:600 13px/18px var(--x-font);padding:0 6px;border-radius:4px;border:1px solid var(--x-line2);border-bottom-width:2px;background:var(--x-bar);color:var(--x-text)}
+
+/* ---------- THE BAR (44 px) ---------- */
+.xb{position:fixed;top:0;left:0;right:0;height:var(--x-barH);display:flex;align-items:center;gap:12px;padding:0 16px 0 20px;overflow:hidden;z-index:1;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--x-bar),#fff var(--x-gTop)),var(--x-bar) 50%,color-mix(in srgb,var(--x-bar),#000 var(--x-gBot)));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff var(--x-bevel),transparent),inset 0 calc(-1 * var(--x-rule)) 0 var(--x-accent)}
+.xb>*:not(canvas){position:relative;z-index:2}
+.xb .logo{padding:0 12px;font-size:15px;font-weight:700;gap:4px}
+.xb .logo .one{background:var(--x-titleFill);color:var(--x-titleText);border-radius:4px;padding:0 4px;line-height:19px;box-shadow:inset 0 0 0 1px var(--x-accent)}
+.xb .logo .car{font-size:12px;margin-left:4px}
+/* solid search field: bar mixed toward the text, inner shadow, no outline */
+.xb .srch{flex:1 1 auto;max-width:760px;min-width:300px;justify-content:flex-start;gap:10px;padding:0 8px 0 14px;border-radius:var(--x-r-search);
+  background:var(--x-searchFill);border-color:var(--x-searchFill);color:var(--x-text);font-weight:500;box-shadow:inset 0 1px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.07)}
+.xb .srch:hover,.xb .srch.fh,.xb .srch.on{border-color:var(--x-text)}
+.xb .srch .sq{font-size:17px;flex:none}
+.xb .srch .st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xb .srch .st .x{opacity:.9}
+.xb .srch .last{font-weight:700}
+.xb .srch .r{margin-left:auto;display:flex;gap:4px;flex:none}
+.xb .rt{margin-left:auto;display:flex;gap:12px;align-items:center;flex:none}
+.xb .tabs{display:flex;gap:2px;padding:3px;border-radius:var(--x-r-tabs);background:var(--x-well);box-shadow:inset 0 0 0 1px var(--x-line)}
+.xb .tabs .kb{height:28px;border:0;background:transparent;border-radius:calc(var(--x-r-tabs) - 3px);padding:0 12px;font-size:14px}
+.xb .tabs .kb:hover,.xb .tabs .kb.fh{background:var(--x-raised)}
+.xb .tabs .kb.on{background:var(--x-titleFill);color:var(--x-titleText);box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px var(--x-accent)}
+.xb .need{background:var(--x-alertFill);color:var(--x-onAlert);border-color:var(--x-alert);border-radius:var(--x-r-button);padding:0 14px;font-weight:700;
+  box-shadow:0 0 0 1px var(--x-alert),0 0 var(--x-glow) color-mix(in srgb,var(--x-alert) 60%,transparent)}
+.xb .need:hover,.xb .need.fh{border-color:var(--x-onAlert)}
+.xb .need .dot{width:8px;height:8px;border-radius:50%;background:var(--x-alert);box-shadow:0 0 0 2px var(--x-onAlert);flex:none}
+/* needs-you motion (theme.motion.needsYou.style; fx.js may add more on top) */
+.need[data-ny="blink"] .dot{animation:xblink calc(1.1s / var(--ny-speed,1)) steps(2,start) infinite}
+.need[data-ny="pulse"] .dot{animation:xpulse calc(1.4s / var(--ny-speed,1)) ease-in-out infinite}
+.need[data-ny="glow"]{animation:xglow calc(1.8s / var(--ny-speed,1)) ease-in-out infinite}
+.need[data-ny="ring"]{animation:xring calc(1.6s / var(--ny-speed,1)) ease-out infinite}
+.need[data-ny="shock"]{animation:xring calc(1.1s / var(--ny-speed,1)) cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes xblink{to{visibility:hidden}}
+@keyframes xpulse{50%{transform:scale(1.6);opacity:.55}}
+@keyframes xglow{50%{box-shadow:0 0 0 1px var(--x-alert),0 0 calc(var(--x-glow) * 2.2) color-mix(in srgb,var(--x-alert) 85%,transparent)}}
+@keyframes xring{0%{box-shadow:0 0 0 1px var(--x-alert),0 0 var(--x-glow) color-mix(in srgb,var(--x-alert) 60%,transparent)}70%{box-shadow:0 0 0 7px color-mix(in srgb,var(--x-alert) 0%,transparent),0 0 var(--x-glow) color-mix(in srgb,var(--x-alert) 60%,transparent)}}
+.btoast{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:3;font:600 14px/30px var(--x-font);padding:0 12px;border-radius:var(--x-r-button);background:var(--x-panel);color:var(--x-text);
+  box-shadow:0 0 0 1px var(--x-line2),0 4px 14px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.btoast.show{opacity:1}
+
+/* ---------- THE TITLE BAR (148 px) ---------- */
+.xt{position:fixed;top:0;left:0;right:0;height:var(--x-titleH);display:grid;grid-template-columns:var(--x-icon) minmax(0,1fr) auto;column-gap:20px;align-items:center;padding:0 20px 0 24px;
+  color:var(--x-titleText);overflow:hidden;z-index:2;
+  background:linear-gradient(to bottom,var(--x-titleTop,color-mix(in srgb,var(--x-titleFill),#fff var(--x-tTop))),var(--x-titleFill) 45%,color-mix(in srgb,var(--x-titleFill),#000 var(--x-tBot)));
+  box-shadow:inset 0 calc(-1 * var(--x-tline)) 0 var(--x-accent),inset var(--x-edge) 0 0 var(--x-accent),inset 0 var(--x-cast) calc(var(--x-cast) * 1.4) calc(var(--x-cast) * -.6) rgba(0,0,0,.6)}
+.xt>*:not(canvas){position:relative;z-index:2}
+.xt .xic{width:var(--x-icon);height:var(--x-icon);display:flex;align-items:center;justify-content:center;border-radius:var(--x-r-icon);background:var(--x-wash);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);align-self:center}
+.xt .xic .icospot{width:100%;height:100%;border-radius:var(--x-r-icon);margin:0;color:var(--x-titleText)}
+.xt .xic .icospot:hover,.xt .xic .icospot.fh{background:rgba(255,255,255,.08)}
+.xt .xic .icospot .ico{font-size:calc(var(--x-icon) * .57)}.xt .xic .icospot img.ico{width:calc(var(--x-icon) * .6);height:calc(var(--x-icon) * .6)}
+.xt .xic .icospot svg{width:28px;height:28px}
+.xt .xic .icospot.empty{color:var(--x-titleDim)}
+.xt .mid{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.xt .l1{display:flex;align-items:center;gap:12px;height:38px;min-width:0}
+.xt .nm{font-size:var(--x-name);line-height:38px;font-weight:var(--x-nameW);letter-spacing:-.02em;margin-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:text}
+.xt .nm .tin{font:var(--x-nameW) calc(var(--x-name) * .8) var(--x-font);width:min(620px,50vw);background:var(--x-chip);color:var(--x-titleText);border:0;border-radius:8px;padding:2px 10px;outline:2px solid var(--x-titleText);user-select:text;-webkit-user-select:text}
+.xt .nm .tin::placeholder{color:var(--x-titleDim);opacity:1}
+.xt .thint{flex:none;font-size:14px;font-weight:500;color:var(--x-titleText);background:var(--x-chip);border-radius:6px;padding:0 8px;line-height:26px}
+.xt .thint .kc{font-size:13px;line-height:18px;padding:0 5px;background:var(--x-titleFill);color:var(--x-titleText);border-color:var(--x-hair)}
+/* status pill: dark panel chip, colored edge */
+.xp{flex:none;display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:7px;font:600 14px/24px var(--x-font);background:var(--x-panel);color:var(--x-text);border:1px solid var(--x-line2);white-space:nowrap}
+.xp.busy,.xp.unread{border-color:var(--x-status)}
+.xp.ask{border-color:var(--x-alert);box-shadow:0 0 0 1px var(--x-alert)}
+.xp .sp{color:var(--x-status);font-weight:700}
+.xp.busy .sp::before{content:"⠋";animation:xspin .8s steps(1) infinite}
+@keyframes xspin{0%{content:"⠋"}12%{content:"⠙"}25%{content:"⠹"}37%{content:"⠸"}50%{content:"⠼"}62%{content:"⠴"}75%{content:"⠦"}87%{content:"⠧"}}
+.xp.ask .sp{width:8px;height:8px;border-radius:50%;background:var(--x-alert)}
+.xp.unread .sp::before{content:"●"}
+.xp.idle .sp::before{content:"✓"}
+.xp.quiet .sp{display:none}
+/* who badge: agent = solid, chat = dashed */
+.who{flex:none;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:7px;font:600 14px/24px var(--x-font);color:var(--x-titleText);border:1px dashed color-mix(in srgb,var(--x-titleText) 55%,transparent);white-space:nowrap}
+.who.agent{border-style:solid;background:var(--x-agentBadge);border-color:var(--x-accent)}
+/* row 2: keywords | machine | heat + last finished */
+.xt .l2{display:flex;align-items:center;height:22px;font-size:15px;line-height:22px;white-space:nowrap;min-width:0;color:var(--x-titleText)}
+.xt .l2>*{display:inline-flex;align-items:center;flex:none}
+.xt .l2>*+*{margin-left:12px;padding-left:12px;box-shadow:inset 1px 0 0 var(--x-hair)}
+.xt .l2>.kw.hidden+*{margin-left:0;padding-left:0;box-shadow:none}  /* 0.7.2: no tags = no leading divider */
+.xt .l2 .kw{font-weight:600;min-width:0;flex:0 1 auto;overflow:hidden}
+.xt .l2 .kw span+span::before{content:"·";margin:0 9px;opacity:.75;font-weight:400}
+.xt .l2 .mac{font-weight:700}
+.xt .l2 .when{gap:10px}
+.xt .l2 .when b{font-weight:700}
+.heat{position:relative;width:96px;height:10px;border-radius:5px;flex:none;background:linear-gradient(90deg,#fff3d6,#fabd2f 22%,#fe8019 45%,#7c4a2a 75%,#4a4440);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.heat i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--x-titleText);box-shadow:0 0 0 1px #000;transform:translateX(-2px)}
+/* rows 3-4: about, 2 lines max, dimmer than the name */
+.xt .about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:78ch;font-size:15px;line-height:21px;color:var(--x-titleDim);white-space:normal}
+.xt .about:empty{display:none}
+/* 0.7.2: double-click the about line = write your own (empty = automatic again) */
+.xt .about{cursor:text}.xt .about.mine::after{content:" ✎";opacity:.55;font-size:12px}
+.xt .ain{width:min(78ch,100%);font:inherit;font-size:15px;line-height:21px;color:var(--x-titleText);background:color-mix(in srgb,var(--x-bar) 70%,transparent);border:1px solid var(--x-line2);border-radius:6px;padding:2px 8px;outline:none}
+.xt.none .l2,.xt.none .about,.xt.none .xp,.xt.none .who{display:none}
+/* right side: context % over 10 cells | divider | Fresh start | ✕ */
+.xact{display:flex;align-items:center;gap:16px;align-self:center}
+.xact .ctx{display:flex;flex-direction:column;align-items:stretch;gap:5px}  /* 0.7.2: the meter spans the label's full width */
+.xact .ctxl{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-titleText)}
+.xact .ctxl b{letter-spacing:0;font-weight:700}
+.cells{display:flex;gap:2px;padding:2px;border-radius:4px;background:var(--x-bar);border:1px solid var(--x-line2)}
+.cells i{width:9px;height:10px;border-radius:1px;background:var(--x-line)}.cells i.f{background:var(--x-meter)}
+.xact .ctx.nudge .cells{border-color:var(--x-meter);box-shadow:0 0 8px color-mix(in srgb,var(--x-meter) 55%,transparent)}
+.xact .ctx.none .cells i{background:var(--x-line)}
+.xact .ctx .cells i{flex:1 1 0;width:auto;min-width:6px}
+.xact .vr{width:1px;height:44px;background:var(--x-hair)}
+.xact .kb{height:38px;font-size:14px;border-radius:var(--x-r-button)}
+.xact .fs{padding:0 16px}
+.xact .fs.nudge{border-color:var(--x-meter);box-shadow:0 0 0 1px var(--x-meter)}
+.xact .xx{width:38px;padding:0;justify-content:center;font-size:16px}
+.xact .xx:hover,.xact .xx.fh{background:var(--x-alertFill);border-color:var(--x-alert);color:var(--x-onAlert)}
+.xact .xx.now{background:var(--x-alertFill);border-color:var(--x-alert);color:var(--x-onAlert)}
+.xact .tst{display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;border-radius:var(--x-r-button);background:var(--x-panel);color:var(--x-text);font:700 14px/38px var(--x-font);border:1px solid var(--x-meter)}
+.xact .tst .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--x-meter);border-right-color:transparent;animation:xrot .9s linear infinite;flex:none}
+@keyframes xrot{to{transform:rotate(360deg)}}
+/* ⌥ step / ⌥Q tag: same spot as the buttons, wins while it shows */
+body[data-panel="title"] .steptag{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:3;background:var(--x-panel);color:var(--x-text);box-shadow:0 0 0 2px var(--x-text);font:700 15px/32px var(--x-font);padding:0 12px;border-radius:8px}
+body[data-panel="title"] .steptag.arm{box-shadow:0 0 0 2px var(--x-alert)}
+.xt.stepping{box-shadow:inset 0 -3px 0 var(--x-titleText),inset var(--x-edge) 0 0 var(--x-accent),inset 0 var(--x-cast) calc(var(--x-cast) * 1.4) calc(var(--x-cast) * -.6) rgba(0,0,0,.6)}
+/* ---------- shadow under the whole thing (bar casts on the title via the title's inset; this is the float) ---------- */
+.xfade{position:fixed;left:0;right:0;top:var(--x-titleH);height:calc(var(--x-fadeH) * 2.2);pointer-events:none;z-index:1;
+  background:linear-gradient(to bottom,rgba(0,0,0,calc(var(--x-shAn) * .55)),rgba(0,0,0,calc(var(--x-shAn) * .18)) 45%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);filter:blur(6px)}
+body[data-float="off"] .xfade{-webkit-mask-image:none;filter:none;height:var(--x-shB);background:linear-gradient(to bottom,var(--x-shC),transparent)}
+body[data-float="lifted"] .xt{left:10px;right:10px;border-radius:0 0 14px 14px}
+body[data-float="lifted"] .xb{left:10px;right:10px;border-radius:14px 14px 0 0}
+body[data-float="lifted"] .xfade{left:3%;right:3%}
+/* skin preview from the sw1 menu: a thin dashed edge says "not saved yet" */
+body.skinpreview .xt::after{content:"preview";position:absolute;right:20px;bottom:8px;z-index:3;font:600 13px/20px var(--x-font);padding:0 8px;border-radius:5px;background:var(--x-panel);color:var(--x-text)}
+/* title-in motion (theme.motion.titleIn) when fx.js isn't loaded */
+.nm.tin-fade{animation:xin .45s ease-out both}
+@keyframes xin{from{opacity:0;transform:translateY(4px)}}
+body.rm .xb *,body.rm .xt *{animation:none!important;transition:none!important}
+@container (max-width:1180px){.xt .about{max-width:60ch}}
+@media (max-width:1240px){.xb .srch .st .x{display:none}.xb .tabs .kb{padding:0 9px}}
+@media (max-width:1100px){.xt .l2 .kw{display:none}.xact .ctxl span{display:none}}
+/* halo (SCHEMA rule 2): with a shader or rain on, text gets a soft halo in its own background color so motion never eats letters.
+   Title uses titleFill (pack 2 note), bar uses bar. */
+body.halo .xb .kb:not(.on):not(.need){text-shadow:0 0 3px var(--x-bar),0 0 2px var(--x-bar)}
+body.halo .xt .nm,body.halo .xt .l2,body.halo .xt .about,body.halo .xact .ctxl{text-shadow:0 0 4px var(--x-titleFill),0 0 2px var(--x-titleFill)}
+/* 0.7.3: Now tab (window · now · cards · split). Its own button in the tab well, never overlapped. */
+.xb .tabs{flex:none}
+.xb .tabs .kb{flex:none;white-space:nowrap}
+.xb #vnow{gap:7px}
+.xb #vnow .nd{width:8px;height:8px;border-radius:50%;background:var(--x-line2);flex:none}
+.xb #vnow.live .nd{background:var(--x-status,#fabd2f);box-shadow:0 0 6px var(--x-status,#fabd2f)}
+.xb #vnow .nc{font-size:12px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;border-radius:9px;background:var(--x-raised);text-align:center}
+.xb #vnow .nc:empty{display:none}
+.btoast{pointer-events:none}
+/* 0.7.3: + new chat, its own button left of the tabs, never overlapped */
+.xb .newc{flex:none;white-space:nowrap;padding:0 14px;font-weight:700;border-radius:var(--x-r-button);background:var(--x-titleFill);color:var(--x-titleText);border-color:var(--x-accent)}
+.xb .newc:hover,.xb .newc.fh{border-color:var(--x-text)}
+.xb #cards{min-width:104px;justify-content:center}
+/* 0.7.4 token meter: count-up number, flow while working, surge on a jump, "+N" floats up */
+.xact .ctx{position:relative}
+.xact .ctxl .tkl{text-transform:none;letter-spacing:.02em}
+.tkn{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
+.cells{position:relative;overflow:hidden}
+.cells.mid i.f{background:color-mix(in srgb,var(--x-meter) 70%,var(--x-alert))}
+.cells.hi i.f{background:var(--x-alert)}
+@keyframes toksurge{0%{box-shadow:0 0 0 transparent}25%{box-shadow:0 0 14px var(--x-meter),inset 0 0 6px var(--x-meter)}100%{box-shadow:0 0 0 transparent}}
+.cells.surge{animation:toksurge .9s ease-out}
+@keyframes tokup{0%{opacity:0;transform:translateY(4px)}15%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.tkup{position:absolute;right:0;top:-6px;font:700 11px/1 var(--x-font);color:var(--x-meter);text-shadow:0 0 6px var(--x-meter);pointer-events:none;animation:tokup 1.25s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.cells.flow::after,.cells.surge,.tkup{animation:none;display:none}}
+/* 0.7.4: the token meter lives inside the status pill ("working ⋮ 184k tok ▰▰▱") */
+.xp{position:relative}
+.xtk{display:inline-flex;align-items:center;gap:6px;position:relative}
+.xtk.hidden{display:none}
+.xtk .vs{width:1px;height:14px;background:var(--x-line2);margin:0 2px}
+.xtk .u{font-weight:500;font-size:12px;color:var(--x-text2)}
+.xtk .trk{position:relative;display:block;width:46px;height:6px;border-radius:3px;background:var(--x-line);overflow:hidden}
+.xtk .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--x-meter)}
+.xtk .trk.mid i{background:color-mix(in srgb,var(--x-meter) 65%,var(--x-alert))}
+.xtk .trk.hi i{background:var(--x-alert)}
+.xtk .trk.surge{animation:toksurge .9s ease-out}
+.xtk .tkup{right:auto;left:0;top:-14px}
+.xp.busy .xtk .tkn{color:var(--x-status)}
+@media (prefers-reduced-motion:reduce){.xtk .trk.flow::after,.xtk .trk.surge{animation:none;display:none}}
+/* 0.7.4b: bars stay still; only the number counts live */
+.cells.surge,.xtk .trk.surge{animation:none}
+.xact .ctx.nudge .cells{box-shadow:none}
+
+/* 0.7.4b: no running-light chase on any bar, no surge glow */
+.flow::after{content:none!important;animation:none!important}
+.surge{animation:none!important}
+/* 0.7.4c token count: odometer roll + land */
+.tkn{display:inline-flex;overflow:hidden;line-height:1.15;vertical-align:middle;font-variant-numeric:tabular-nums}
+.tkn .tch{display:inline-block}
+.tkn .tch.roll{animation:tkroll .14s cubic-bezier(.2,.8,.3,1)}
+@keyframes tkroll{from{transform:translateY(70%);opacity:.15}to{transform:none;opacity:1}}
+.tkn.land{animation:tkland .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tkland{0%{transform:none;text-shadow:none}30%{transform:translateY(1.5px) scale(.9);text-shadow:0 0 8px currentColor}70%{transform:scale(1.05)}100%{transform:none;text-shadow:none}}
+.tkup{display:none!important}
+@media (prefers-reduced-motion:reduce){.tkn .tch.roll,.tkn.land{animation:none}}

@@ -1,0 +1,155 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "cloud-dancer",
+  "name": "Cloud Dancer",
+  "group": "2027 trends",
+  "mode": "light",
+  "trend": "Quiet calm / warm white (Pantone 2026)",
+  "default": false,
+  "inspiredBy": "Pantone 2026 Cloud Dancer (11-4201) + quiet-luxury branding",
+  "blurb": "Soft warm white, a Didot name, almost no motion. Quiet.",
+  "colors": {
+    "bar": "#f0eee9",
+    "accent": "#8c7b65",
+    "titleFill": "#e6e1d8",
+    "text": "#23201c",
+    "titleText": "#1d1a16",
+    "alert": "#b3261e",
+    "alertFill": "#9a1f18",
+    "onAlert": "#ffffff",
+    "ground": "#f7f5f0",
+    "meter": "#8c7b65",
+    "status": "#8c7b65"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 4,
+      "search": 6,
+      "tabs": 6,
+      "button": 6,
+      "icon": 8,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 0,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 0,
+    "barBottom": 6,
+    "bevel": 45,
+    "titleTop": 0,
+    "titleBottom": 6
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 8,
+    "blur": 30,
+    "spread": 0,
+    "alpha": 22,
+    "tint": 0,
+    "fade": 14
+  },
+  "shader": {
+    "mode": "off",
+    "area": "bar",
+    "strength": 35,
+    "speed": 40,
+    "scale": 50,
+    "colors": [
+      "#8c7b65"
+    ],
+    "blend": "multiply",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": false,
+      "grain": 0.08
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "pulse",
+      "speed": 1.6
+    },
+    "wrapUp": {
+      "anim": "fly",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "pulse",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 800
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "Didot, 'Bodoni 72', Georgia, serif",
+    "nameCase": "none",
+    "nameTracking": 0,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#eae8e3",
+    "raised": "#e0ded9",
+    "line": "#c7c5c0",
+    "line2": "#9a9793",
+    "text2": "#3c3935",
+    "searchFill": "#bbb8b4",
+    "well": "#dfddd9",
+    "barTop": "#f0eee9",
+    "titleTop": "#e6e1d8",
+    "titleDim": "#393631",
+    "chip": "#d2cdc5",
+    "agentBadge": "#cbc2b6"
+  },
+  "contrast": {
+    "min": 8.13,
+    "pairs": {
+      "text/bar": 13.99,
+      "text/barTop": 13.99,
+      "text/search": 8.21,
+      "text/tabsWell": 11.96,
+      "text/statusPill": 13.25,
+      "titleText/titleFill": 13.31,
+      "titleText/titleTop": 13.31,
+      "about(dim)/titleFill": 9.24,
+      "titleText/chip": 10.96,
+      "titleText/agentBadge": 9.85,
+      "onAlert/alertFill": 8.13
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

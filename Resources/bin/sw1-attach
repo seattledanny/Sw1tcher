@@ -1,0 +1,59 @@
+#!/bin/bash
+# Sw1tcher launcher. Ghostty's `command` setting points here.
+# Opens (or re-joins) one tmux session, so your chats live on when a window closes.
+#
+# tmux: your own tmux first (Homebrew or on PATH), so it matches a tmux server you
+# may already run. The tmux bundled next to this script is used only if you have none.
+# Session name: $SW1_SESSION, else "session" in ~/.config/sw1tcher/config.json, else "sw1". $SW1_TMUX forces one tmux (for tests).
+set -u
+
+HERE="$(builtin cd "$(dirname "$0")" 2>/dev/null && pwd)"
+S="${SW1_SESSION:-}"
+if [ -z "$S" ]; then   # else the "session" key in ~/.config/sw1tcher/config.json (same rule as the app)
+  CFG_JSON="$HOME/.config/sw1tcher/config.json"
+  [ -s "$CFG_JSON" ] && S="$(/usr/bin/plutil -extract session raw -o - "$CFG_JSON" 2>/dev/null || true)"
+fi
+case "$S" in ''|*[!A-Za-z0-9_-]*) S=sw1 ;; esac
+[ "${#S}" -le 32 ] || S=sw1
+unset TMUX   # never nest inside another tmux
+
+# Your login shell: $SHELL, else the account's shell, else zsh.
+SH="${SHELL:-}"
+if [ -z "$SH" ] || [ ! -x "$SH" ]; then
+  SH="$(/usr/bin/dscl . -read "/Users/$(/usr/bin/id -un)" UserShell 2>/dev/null | /usr/bin/awk '{print $2}')"
+fi
+[ -n "$SH" ] && [ -x "$SH" ] || SH=/bin/zsh
+export SHELL="$SH"
+
+TM=""
+for c in "${SW1_TMUX:-}" /opt/homebrew/bin/tmux /usr/local/bin/tmux "$(command -v tmux 2>/dev/null || true)" "$HERE/tmux"; do
+  if [ -n "$c" ] && [ -x "$c" ]; then TM="$c"; break; fi
+done
+if [ -z "$TM" ]; then
+  echo "Sw1tcher: no tmux found (looked for your own, then $HERE/tmux)."
+  echo "Reinstall Sw1tcher, or install tmux. Starting a plain shell."
+  exec "$SH" -l
+fi
+
+# Create the session if missing. new-session and the option go in ONE call: a global
+# destroy-unattached would kill a detached session before a second call could set it off.
+if ! "$TM" has-session -t "=$S" 2>/dev/null; then
+  "$TM" new-session -d -s "$S" -c "$HOME" \; set-option -t "=$S:" destroy-unattached off >/dev/null 2>&1
+fi
+
+# Every launch (also for sessions made by an older version). Session options only:
+# your global settings and ~/.tmux.conf are left alone.
+# Sw1tcher finds the session from the Ghostty window title, so titles must be on.
+"$TM" set-option -t "=$S:" destroy-unattached off \; \
+      set-option -t "=$S:" default-shell "$SH" \; \
+      set-option -t "=$S:" set-titles on \; \
+      set-option -t "=$S:" set-titles-string "#S · #W — #h" >/dev/null 2>&1 \
+  || echo "Sw1tcher: couldn't set tmux options on session $S (Sw1tcher may not find this window)."
+
+# No exec: if tmux can't attach at all, fall back to a plain shell so the window still works.
+# (A later non-zero exit, like the server being killed, just closes the window as before.)
+T0=$SECONDS
+"$TM" attach-session -t "=$S"; RC=$?
+if [ "$RC" = 0 ] || [ $((SECONDS - T0)) -gt 3 ]; then exit "$RC"; fi
+echo "Sw1tcher: tmux couldn't open session $S ($TM). Starting a plain shell."
+exec "$SH" -l

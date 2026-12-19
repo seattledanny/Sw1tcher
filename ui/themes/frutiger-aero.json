@@ -1,0 +1,159 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "frutiger-aero",
+  "name": "Frutiger Aero",
+  "group": "2027 trends",
+  "mode": "light",
+  "trend": "Frutiger Aero revival",
+  "default": false,
+  "inspiredBy": "Frutiger Aero revival (Windows Vista / Wii era)",
+  "blurb": "Glossy sky blue, bubbles, a shine on every button.",
+  "colors": {
+    "bar": "#dff3ff",
+    "accent": "#1e88e5",
+    "titleFill": "#bfe6ff",
+    "text": "#062a46",
+    "titleText": "#04243d",
+    "alert": "#d81b60",
+    "alertFill": "#9f1250",
+    "onAlert": "#ffffff",
+    "ground": "#f2fbff",
+    "meter": "#43a047",
+    "status": "#1e88e5"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 10,
+      "search": 20,
+      "tabs": 20,
+      "button": 18,
+      "icon": 18,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 40,
+    "barBottom": 8,
+    "bevel": 80,
+    "titleTop": 45,
+    "titleBottom": 10
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 10,
+    "blur": 28,
+    "spread": 0,
+    "alpha": 32,
+    "tint": 0,
+    "fade": 14
+  },
+  "shader": {
+    "mode": "bokeh",
+    "area": "bar+title",
+    "strength": 22,
+    "speed": 18,
+    "scale": 50,
+    "colors": [
+      "#1e88e5",
+      "#43a047",
+      "#26c6da"
+    ],
+    "blend": "multiply",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": false,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "bounce",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "ripple",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "'Avenir Next', 'Segoe UI', sans-serif",
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#d8edf9",
+    "raised": "#cee3f0",
+    "line": "#b4cbda",
+    "line2": "#849fb1",
+    "text2": "#20425c",
+    "searchFill": "#a7bfcf",
+    "well": "#cfe2ed",
+    "barTop": "#ecf8ff",
+    "titleTop": "#dcf1ff",
+    "titleDim": "#1e3f58",
+    "chip": "#acd3ec",
+    "agentBadge": "#8fcaf7"
+  },
+  "contrast": {
+    "min": 7.7,
+    "pairs": {
+      "text/bar": 12.89,
+      "text/barTop": 13.62,
+      "text/search": 7.7,
+      "text/tabsWell": 11.04,
+      "text/statusPill": 12.19,
+      "titleText/titleFill": 12.06,
+      "titleText/titleTop": 13.64,
+      "about(dim)/titleFill": 8.38,
+      "titleText/chip": 10.03,
+      "titleText/agentBadge": 9.03,
+      "onAlert/alertFill": 7.85
+    },
+    "fixed": [
+      "alertFill #ad1457->#9f1250"
+    ],
+    "pass": true
+  }
+}

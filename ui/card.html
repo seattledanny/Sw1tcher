@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher window card</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="skin-map.css">
+</head>
+<body data-panel="card" data-theme="gruvbox">
+<div class="box card" id="box"><div id="c"></div></div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script src="emoji-data.js"></script>
+<script src="stickers/stickers.js"></script>
+<script src="iconpick.js"></script>
+<script>
+'use strict';
+const BOX=document.getElementById('box'), C=document.getElementById('c');
+/* V11 card actions: pin, shrink, rename, halves, close. Opened by right-click; click on a block jumps.
+   0.5.2: double-click the name = rename (⏎ saves, Esc cancels, empty = the automatic name); the icon spot left of
+   the name (or "Icon…") opens the picker. arg.icon = open with the picker up (the title bar's icon spot sends that). */
+const ACTS=[['pin','Pin'],['shrink','Shrink'],['rename','Rename…'],['icon','Icon…'],['left','Left half'],['right','Right half'],['fresh','Fresh start'],['close','Close']];
+let curId=null, renaming=false, confirm=false, built=false, picking=false, pk=null;
+
+function build(){ C.innerHTML=`<div class="ch" id="ch"><div class="t1"><span id="ico"></span><span class="tnw" id="t1"></span></div><div class="rnhint hidden" id="rnh"></div>
+    <div class="t2"><span id="looked"></span>${SPARK}<span id="aw"></span><span class="n" id="mach"></span><span class="n hidden" id="pinned">pinned</span><span id="off"></span></div>
+    <div class="need hidden" id="need"></div></div>
+  <div class="kv"><span class="k">folder</span><span class="v" id="folder"></span><span class="k">last command</span><span class="v mono" id="cmd"></span><span class="k">status</span><span class="v" id="status"></span></div>
+  <div class="ipkw hidden" id="ipkw"></div>
+  <div class="chit hidden" id="chit" role="note"></div>
+  <div class="acts" id="acts">${ACTS.map(([k,n])=>`<button class="abtn${k==='jump'?' pri':''}" tabindex="-1" data-a="${k}">${ICON[k==='pin'?'pinB':k]}<span>${n}</span></button>`).join('')}</div>`;
+  C.querySelector('#acts').addEventListener('click',ev=>{ const b=ev.target.closest('[data-a]'); if(b) act1(b.dataset.a); });
+  C.querySelector('#ico').addEventListener('click',ev=>{ if(ev.target.closest('.icospot')) setPicking(!picking); });
+  C.querySelector('#t1').addEventListener('dblclick',ev=>{ if(!renaming&&ev.target.closest('.tx')){ ev.preventDefault(); renaming=true; render(SNAP,false); } });
+  built=true; }
+function render(s,opened){
+  const arg=s.arg||{}; const e=BYID.get(arg.id);
+  if(opened||arg.id!==curId){ curId=arg.id; renaming=!!arg.rename; confirm=false; if(pk){ pk.destroy(); pk=null; } picking=!!arg.icon&&!renaming;
+    const old=C.querySelector('#t1 input'); if(old) old.remove(); }   /* a half-typed name never carries over to another window */
+  if(!e){ built=false; if(pk){ pk.destroy(); pk=null; } C.innerHTML='<div class="gone">That window is gone.</div>'; return; }
+  if(!built) build();
+  setHTML(q0('ico'),icoSpot(e));
+  const h=heat(e.f), q=id=>C.querySelector('#'+id);
+  tint(q('ch'),h);
+  const t1=q('t1');
+  const rh=q('rnh'); rh.classList.toggle('hidden',!renaming);
+  if(renaming){ setHTML(rh,'<span class="kc">↵</span> save · <span class="kc">esc</span> cancel · empty = automatic name'+(e.auto?' (“'+esc(e.auto)+'”)':''));
+    if(!t1.querySelector('input')){ t1.innerHTML='<input id="rn" aria-label="new name, empty for the automatic name" spellcheck="false" maxlength="80">'; const rn=t1.querySelector('input'); rn.value=e.title; rn.placeholder=e.auto||'automatic name';
+      rn.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.isComposing||ev.keyCode===229) return; if(ev.key==='Enter'){ ev.preventDefault(); const v=rn.value.trim(); renaming=false; post({a:'rename',id:e.id,value:v});
+          const me=BYID.get(e.id); if(me){ me.title=v||me.auto||me.title; } render(SNAP,false); }   /* show the new name now, not on the next update */
+        else if(ev.key==='Escape'){ ev.preventDefault(); renaming=false; render(SNAP,false); } });
+      rn.focus(); rn.select(); setTimeout(()=>{ if(document.activeElement!==rn&&rn.isConnected){ rn.focus(); rn.select(); } },20); } }
+  else { if(!t1.querySelector('.tx')) t1.innerHTML='<span class="tx"></span>'; setText(t1.firstChild,e.title); t1.title=e.title+'  (double-click to rename)'; }
+  const pw=q('ipkw'); pw.classList.toggle('hidden',!picking);
+  if(picking&&!pk){ pk=iconPicker(pw,{value:e.icon,onPick:v=>{ post({a:'icon',id:e.id,value:v}); setPicking(false); },onClose:()=>setPicking(false)}); pk.focus(); setTimeout(()=>pk&&pk.focus(),20); }
+  q('looked').innerHTML='you looked '+(e.f==null?'-- (not yet)':h.wk?'<span class="wkchip">'+Math.floor(e.f/1440)+'d</span> ago':esc(fmt(e.f)));
+  const a=setSpark(C.querySelector('.t2 .spark'),e); q('aw').textContent=a.word;
+  q('mach').textContent=machineWord(e); q('mach').classList.toggle('hidden',!machineWord(e));   /* only with the remote extra */
+  q('pinned').classList.toggle('hidden',e.pin==null);
+  q('off').innerHTML=offMark(e); q('off').style.display=e.here===false?'':'none';
+  q('need').classList.toggle('hidden',!e.needs); q('need').textContent=e.needs?'! '+e.needs:'';
+  q('folder').textContent=e.folder||'--'; q('folder').title=e.folder||'';
+  q('cmd').textContent=e.cmd||'unknown'; q('status').textContent=statusWords(e)+(e.chat?' · Claude chat':'');
+  /* V15: a chat-history search hit (older than the scrollback) = that line with 2 around it, match marked like the search list */
+  const ch=arg.chatHit, cb=q('chit'); cb.classList.toggle('hidden',!ch);
+  if(ch){ const ln=t=>'<div class="cl">'+esc(t)+'</div>', arr=a=>Array.isArray(a)?a.slice(-2):[];
+    setHTML(cb,'<div class="cn">'+esc(ch.note||'older than the scrollback · from the chat history')+'</div>'+arr(ch.before).map(ln).join('')+
+      '<div class="cl hl">'+markHit(ch.t,ch.ms,ch.ml,'')+'</div>'+(Array.isArray(ch.after)?ch.after.slice(0,2):[]).map(ln).join(''));
+    cb.setAttribute('aria-label','chat history line: '+String(ch.t||'').slice(0,300)); }
+  const lab={pin:e.pin!=null?'Unpin':'Pin',shrink:e.shrunk?'Full size':'Shrink',close:confirm?'Sure? Click':'Close'};
+  C.querySelectorAll('.abtn').forEach(b=>{ const k=b.dataset.a; if(lab[k]) setText(b.querySelector('span'),lab[k]); b.classList.toggle('warn',k==='close'&&confirm); });
+  if(opened&&!s.reduceMotion) playOpen(BOX);
+}
+function act1(k){ const e=BYID.get(curId); if(!e) return;
+  if(k==='jump') post({a:'jump',id:e.id});
+  else if(k==='left'||k==='right') post({a:k,id:e.id});
+  else if(k==='fresh') post({a:'fresh',id:e.id});
+  else if(k==='pin') post({a:e.pin!=null?'unpin':'pin',id:e.id});
+  else if(k==='shrink') post({a:e.shrunk?'unshrink':'shrink',id:e.id});
+  else if(k==='rename'){ renaming=true; setPicking(false); }
+  else if(k==='icon'){ renaming=false; setPicking(true); }
+  else if(k==='close'){ if(!confirm){ confirm=true; clearTimeout(cTimer); cTimer=setTimeout(()=>{ confirm=false; render(SNAP,false); },4000); render(SNAP,false); } else { confirm=false; clearTimeout(cTimer); post({a:'close',id:e.id}); render(SNAP,false); } } }
+let cTimer=0;
+const q0=id=>C.querySelector('#'+id);
+function setPicking(on){ picking=on; if(!on&&pk){ pk.destroy(); pk=null; } if(on) renaming=false; if(SNAP) render(SNAP,false); }
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ ev.preventDefault(); if(picking){ setPicking(false); return; } if(renaming){ renaming=false; render(SNAP,false); return; } if(confirm){ confirm=false; render(SNAP,false); } else post({a:'dismiss'}); } });
+watchHeight(BOX); dismissOnOutside(BOX);
+sw1Page(render);
+if(DEMO&&Q.get('rename')) setTimeout(()=>{ renaming=true; render(SNAP,false); },50);
+if(DEMO&&Q.get('pick')) setTimeout(()=>setPicking(true),50);
+if(DEMO&&Q.get('confirm')) setTimeout(()=>{ confirm=true; render(SNAP,false); },50);
+</script>
+</body>
+</html>

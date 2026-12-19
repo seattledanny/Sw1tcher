@@ -1,0 +1,156 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "solarized-dark",
+  "name": "Solarized Dark",
+  "group": "Classic terminal",
+  "mode": "dark",
+  "default": false,
+  "inspiredBy": "Ethan Schoonover, Solarized",
+  "blurb": "The famous blue-teal. Text lifted to base2 to pass 7:1.",
+  "colors": {
+    "bar": "#002b36",
+    "accent": "#268bd2",
+    "titleFill": "#0b3d5e",
+    "text": "#eee8d5",
+    "titleText": "#fdf6e3",
+    "alert": "#dc322f",
+    "alertFill": "#8a1513",
+    "onAlert": "#ffffff",
+    "ground": "#002b36",
+    "meter": "#b58900",
+    "status": "#b58900"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 5,
+      "search": 10,
+      "tabs": 10,
+      "button": 10,
+      "icon": 14,
+      "window": 14
+    },
+    "searchSolid": 20,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "off",
+    "area": "bar",
+    "strength": 35,
+    "speed": 40,
+    "scale": 50,
+    "colors": [
+      "#268bd2"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "blink",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "shockwave",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": null,
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#07313b",
+    "raised": "#133a43",
+    "line": "#305156",
+    "line2": "#647a79",
+    "text2": "#d1d1c2",
+    "searchFill": "#305156",
+    "well": "#001d25",
+    "barTop": "#0f3842",
+    "titleTop": "#1f4d6b",
+    "titleDim": "#dbdcd0",
+    "chip": "#082d46",
+    "agentBadge": "#135481"
+  },
+  "contrast": {
+    "min": 7.03,
+    "pairs": {
+      "text/bar": 12.25,
+      "text/barTop": 10.3,
+      "text/search": 7.03,
+      "text/tabsWell": 14.25,
+      "text/statusPill": 11.34,
+      "titleText/titleFill": 10.56,
+      "titleText/titleTop": 8.35,
+      "about(dim)/titleFill": 8.22,
+      "titleText/chip": 13.21,
+      "titleText/agentBadge": 7.45,
+      "onAlert/alertFill": 9.56
+    },
+    "fixed": [
+      "searchSolid -> 20"
+    ],
+    "pass": true
+  }
+}

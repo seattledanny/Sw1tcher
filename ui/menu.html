@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher actions</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="skin-map.css">
+</head>
+<body data-panel="menu" data-theme="gruvbox">
+<div class="box menu" id="box"><div id="c"></div></div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script>
+'use strict';
+const BOX=document.getElementById('box'), C=document.getElementById('c');
+let curId=null, sel=-1, confirm=false, keys=[], sig='';
+
+/* fixed order (BRIDGE.md Stage 1): Jump there · Window card — Pin/Unpin · Shrink/Full size · Rename — Close window */
+function itemsFor(e,from){ const fromJump=from==='jump';
+  return [['jump',ICON.jump,'Jump there',fromJump?'<span class="kc">&#9166;</span>':'<span class="md">click</span>'],
+    ['card',ICON.card,'Window card',fromJump?'<span class="kc">&#8677;</span>':'<span class="md">right-click</span>'],'-',
+    [e.pin!=null?'unpin':'pin',ICON.pinB,e.pin!=null?'Unpin':'Pin','<span class="kc">&#8984;P</span>'],
+    [e.shrunk?'unshrink':'shrink',ICON.shrink,e.shrunk?'Full size':'Shrink','<span class="kc">&#8984;-</span>'],
+    ['rename',ICON.rename,'Rename',''],'-',
+    ['close',ICON.close,confirm?'Sure? Click':'Close window','<span class="kc">&#8984;W</span>']]; }
+function render(s,opened){
+  const arg=s.arg||{}, e=BYID.get(arg.id);
+  if(opened||arg.id!==curId){ curId=arg.id; sel=-1; confirm=false; }
+  if(!e){ sig=''; C.innerHTML='<div class="gone">That window is gone.</div>'; return; }
+  const L=itemsFor(e,arg.from);
+  const ns=JSON.stringify([e.title,ageBlk(e.f),offMark(e),e.pin,e.shrunk,confirm,arg.from,s.theme]); if(ns===sig&&!opened) return; sig=ns;
+  keys=L.filter(x=>x!=='-').map(x=>x[0]);
+  C.innerHTML='<div class="dh"><b></b><span class="sub">'+ageBlk(e.f)+offMark(e)+'</span></div>'+
+    L.map(x=>x==='-'?'<div class="ctxsep"></div>':`<div class="mi${x[0]==='close'&&confirm?' warn':''}" data-c="${x[0]}"><span class="ic">${x[1]}<span>${x[2]}</span></span>${x[3]}</div>`).join('');
+  const b=C.querySelector('.dh b'); b.textContent=e.title; b.title=e.title;
+  markSel();
+  if(opened&&!s.reduceMotion) playOpen(BOX);
+}
+function markSel(){ C.querySelectorAll('.mi').forEach((m,i)=>m.classList.toggle('sel',i===sel)); }
+function run(k){ const e=BYID.get(curId); if(!e) return;
+  if(k==='close'){ if(!confirm){ confirm=true; render(SNAP,false); return; } confirm=false; post({a:'close',id:e.id}); render(SNAP,false); return; }
+  if(k==='rename'){ post({a:'card',id:e.id,rename:true}); return; }
+  post({a:k,id:e.id}); }
+C.addEventListener('click',ev=>{ const m=ev.target.closest('[data-c]'); if(m) run(m.dataset.c); });
+C.addEventListener('mousemove',ev=>{ const m=ev.target.closest('.mi'); const i=m?[...C.querySelectorAll('.mi')].indexOf(m):-1; if(i!==sel){ sel=i; markSel(); } });
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='ArrowDown'){ ev.preventDefault(); sel=sel<0?0:Math.min(keys.length-1,sel+1); markSel(); }
+  else if(ev.key==='ArrowUp'){ ev.preventDefault(); sel=sel<0?keys.length-1:Math.max(0,sel-1); markSel(); }
+  else if(ev.key==='Enter'){ ev.preventDefault(); if(sel>=0) run(keys[sel]); }
+  else if(ev.key==='Escape'){ ev.preventDefault(); if(confirm){ confirm=false; render(SNAP,false); } else post({a:'dismiss'}); } });
+watchHeight(BOX); dismissOnOutside(BOX);
+sw1Page(render);
+if(DEMO&&Q.get('sel')) setTimeout(()=>{ sel=+Q.get('sel'); markSel(); },50);
+if(DEMO&&Q.get('confirm')) setTimeout(()=>{ confirm=true; render(SNAP,false); },50);
+</script>
+</body>
+</html>

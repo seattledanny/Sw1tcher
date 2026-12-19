@@ -1,0 +1,157 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "c64",
+  "name": "Commodore 64",
+  "group": "Retro CRT",
+  "mode": "dark",
+  "default": false,
+  "inspiredBy": "C64 boot screen",
+  "blurb": "READY. Purple-blue and pixel corners.",
+  "colors": {
+    "bar": "#2a1f6b",
+    "accent": "#7869c4",
+    "titleFill": "#40318d",
+    "text": "#cdc6ff",
+    "titleText": "#efecff",
+    "alert": "#ff7777",
+    "alertFill": "#68372b",
+    "onAlert": "#ffffff",
+    "ground": "#40318d",
+    "meter": "#bfce72",
+    "status": "#bfce72"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 0,
+      "search": 0,
+      "tabs": 0,
+      "button": 0,
+      "icon": 0,
+      "window": 14
+    },
+    "searchSolid": 9,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 24,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "off",
+    "area": "bar",
+    "strength": 35,
+    "speed": 40,
+    "scale": 50,
+    "colors": [
+      "#7869c4"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0.2,
+      "vignette": 0.25,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "blink",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "decode",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "type",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": null,
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#2f246f",
+    "raised": "#372c77",
+    "line": "#4b4089",
+    "line2": "#6e65a9",
+    "text2": "#b9b2ed",
+    "searchFill": "#392e78",
+    "well": "#1d1549",
+    "barTop": "#372c74",
+    "titleTop": "#4f4196",
+    "titleDim": "#d6d2ef",
+    "chip": "#2f2468",
+    "agentBadge": "#4d3e9a"
+  },
+  "contrast": {
+    "min": 7.02,
+    "pairs": {
+      "text/bar": 8.71,
+      "text/barTop": 7.39,
+      "text/search": 7.14,
+      "text/tabsWell": 10.45,
+      "text/statusPill": 8.18,
+      "titleText/titleFill": 8.87,
+      "titleText/titleTop": 7.16,
+      "about(dim)/titleFill": 7.02,
+      "titleText/chip": 11.51,
+      "titleText/agentBadge": 7.33,
+      "onAlert/alertFill": 9.68
+    },
+    "fixed": [
+      "searchSolid -> 9",
+      "titleText #ece9ff->#efecff"
+    ],
+    "pass": true
+  }
+}

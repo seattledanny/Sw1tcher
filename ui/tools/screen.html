@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sw1tcher V15 built panels on a 1312 x 848 screen (test harness)</title>
+<!-- Test harness only (tools/shots.js): the REAL panel pages in iframes, placed like Swift places them on a 13-inch screen.
+     ?view=bar|bars|step|arm|search|typing|many|none|again|apiname|cardhit|cards|cardsneeds &theme=gruvbox|tokyo|plain -->
+<link rel="stylesheet" href="../shared.css">
+<style>
+html,body{margin:0;background:#141617}
+.scr{position:relative;width:1312px;height:848px;background:var(--term);overflow:hidden}
+.mb{position:absolute;top:0;left:0;right:0;height:24px;background:#0b0b0c;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:14px;color:#ebdbb2;z-index:6}
+.mb b{font-weight:700}.mb .r{margin-left:auto}
+iframe{position:absolute;border:0;background:transparent;color-scheme:dark}
+.term{position:absolute;top:124px;left:0;right:0;bottom:0;font:500 15px/22px var(--mono);color:var(--fg2);overflow:hidden}
+.tmuxs{height:22px;background:var(--bg1);color:var(--fg);font-size:14px;line-height:22px;padding:0 10px;display:flex;gap:14px;white-space:nowrap}
+.tmuxs .cw{background:var(--s2);color:var(--ink);font-weight:700;padding:0 6px}
+.tl{white-space:pre;padding:0 14px}
+.scrim{position:absolute;inset:52px 0 0 0;background:rgba(0,0,0,.28);z-index:3}
+.board{width:1312px;padding:8px 0}
+.blbl{font:500 15px var(--mono);color:#ebdbb2;margin:12px 0 6px}
+.bst{position:relative;width:1312px;height:60px;background:var(--term);overflow:hidden;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+'use strict';
+const P=new URLSearchParams(location.search), TH=P.get('theme')||'gruvbox', V=P.get('view')||'bar';
+document.body.dataset.theme=TH;
+const fr=(page,qs,x,y,w,h,z)=>'<iframe src="../'+page+'.html?demo=1&frame=1&theme='+TH+'&'+qs+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;z-index:'+z+'"></iframe>';
+const mb='<div class="mb"><b>Ghostty</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><span class="r"><b>sw1</b> &nbsp; Mon 9:41</span></div>';
+const L=['$ claude','> read DESIGN.md (layout v3, strict thirds)','> backing up src/styles to styles-pre/','  cp -R src/styles src/styles-pre   ok','> new layout: thin header, search, cards, split',
+ '> post rows: title, date, tags, read time','> gradient stays on the empty list rows','> no gradient on the hit rows','> build only after the mockup is signed off','> audit: lowest 7.4:1, 0 under 14 px','  writing src/pages/index.html ...','> _'];
+const term='<div class="term"><div class="tmuxs"><span class="cw">0:blog</span><span>1:zsh</span><span style="margin-left:auto">^b Space chats</span></div>'+L.map(l=>'<div class="tl">'+l.replace(/</g,'&lt;')+'</div>').join('')+'</div>';
+const screen=(barQs,titleQs,extra)=>'<div class="scr">'+mb+fr('bar',barQs,0,24,1312,36,5)+fr('title',titleQs,0,52,1312,80,4)+term+(extra||'')+'</div>';
+const search=q=>'<div class="scrim"></div>'+fr('jump',q,240,142,832,700,7);
+const views={
+ bar:()=>screen('','id=blog'),
+ bars:()=>'<div class="board">'+[['Quiet: nobody needs you (count hidden)','need=0'],['1 needs you','need=1'],['2 need you','' ],['Search open','open=search'],['Just jumped from a search (30 s)','last=gradient&hit=2&of=10'],['Cards on','open=cards'],['Split on','split=1'],['Toast at the right end','toast=On%20Desktop%202%2C%20couldn%27t%20jump']]
+   .map(([t,q])=>'<div class="blbl">'+t+'</div><div class="bst">'+mb+fr('bar',q,0,24,1312,36,5)+'</div>').join('')+'</div>',
+ step:()=>screen('','id=api&step=2&dir=1'),
+ stepwrap:()=>screen('','id=shader&step=17&dir=-1'),
+ arm:()=>screen('','id=blog&arm=1'),
+ search:()=>screen('open=search','id=blog',search('')),
+ typing:()=>screen('open=search','id=blog',search('q=gradient')),
+ many:()=>screen('open=search','id=blog',search('q=build')),
+ none:()=>screen('open=search','id=blog',search('q=kubectl')),
+ again:()=>screen('open=search&last=build&hit=4&of=19','id=api',search('q=build&sel=5')),
+ apiname:()=>screen('open=search','id=blog',search('q=api')),
+ cardhit:()=>screen('last=build&hit=7&of=19','id=login',fr('card','id=login&chat=1',406,124,500,620,7)),
+ cards:()=>screen('open=cards','id=blog',fr('cards','',0,124,1312,724,3)),
+ cardsneeds:()=>screen('open=cards','id=blog',fr('cards','filter=needs',0,124,1312,724,3))};
+document.getElementById('out').innerHTML=(views[V]||views.bar)();
+</script>
+</body>
+</html>

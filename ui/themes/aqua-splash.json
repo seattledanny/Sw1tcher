@@ -1,0 +1,161 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "aqua-splash",
+  "name": "Aqua Splash",
+  "group": "2027 trends",
+  "mode": "dark",
+  "trend": "Color of the Year 2027: Aqua Splash (Pantone)",
+  "default": false,
+  "inspiredBy": "Pantone Color of the Year 2027, Aqua Splash (14-4812)",
+  "blurb": "Pool light: aqua caustics moving over deep teal.",
+  "colors": {
+    "bar": "#04262b",
+    "accent": "#5fd4c6",
+    "titleFill": "#0d5153",
+    "text": "#e8fffb",
+    "titleText": "#ffffff",
+    "alert": "#ff6f61",
+    "alertFill": "#8a1d14",
+    "onAlert": "#ffffff",
+    "ground": "#031a1e",
+    "meter": "#5fd4c6",
+    "status": "#9ff5ea"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 8,
+      "search": 16,
+      "tabs": 16,
+      "button": 12,
+      "icon": 16,
+      "window": 14
+    },
+    "searchSolid": 24,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 12,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "caustics",
+    "area": "bar+title",
+    "strength": 45,
+    "speed": 30,
+    "scale": 50,
+    "colors": [
+      "#5fd4c6",
+      "#c9fff6",
+      "#2aa6b8"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "ring",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "dissolve",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "ripple",
+      "ms": 900
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 600
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": null,
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#0b2d31",
+    "raised": "#16373c",
+    "line": "#325155",
+    "line2": "#648182",
+    "text2": "#cde5e2",
+    "searchFill": "#3b5a5d",
+    "well": "#031a1d",
+    "barTop": "#133338",
+    "titleTop": "#205f61",
+    "titleDim": "#dde7e7",
+    "chip": "#0a3c3d",
+    "agentBadge": "#176161"
+  },
+  "contrast": {
+    "min": 7.17,
+    "pairs": {
+      "text/bar": 15.28,
+      "text/barTop": 12.92,
+      "text/search": 7.17,
+      "text/tabsWell": 17.21,
+      "text/statusPill": 14.04,
+      "titleText/titleFill": 9.06,
+      "titleText/titleTop": 7.31,
+      "about(dim)/titleFill": 7.18,
+      "titleText/chip": 12.16,
+      "titleText/agentBadge": 7.19,
+      "onAlert/alertFill": 9.27
+    },
+    "fixed": [
+      "searchSolid -> 24",
+      "titleFill #0d5a5c->#0d5153",
+      "titleText #e8fffb->#ffffff"
+    ],
+    "pass": true
+  }
+}

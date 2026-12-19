@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<title>SW1FX lab</title>
+<!-- Test bench for ui/fx.js: a 1312 px bar (44) + title (148) mock, two canvases attached like the two WKWebViews
+     (yOffset 0 and 44). ?theme=<id>  ?shot=1 (no controls)  ?rm=1 (reduce motion). Themes: tools/sw1-themes.js. -->
+<style>
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+html,body{margin:0;background:#101010;color:#f2ead6;font:14px/1.4 "Geist Mono",ui-monospace,monospace}
+#stage{width:1312px;position:relative;background:var(--ground)}
+.panel{position:relative;overflow:hidden;width:1312px}
+.panel>canvas.bg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.panel>.c{position:relative;z-index:3;height:100%;display:flex;align-items:center}
+#bar{height:var(--barH);background:linear-gradient(to bottom,var(--barTop),var(--bar) 50%,var(--bar))}
+#bar .c{gap:12px;padding:0 16px 0 20px}
+#title{height:var(--titleH);background:linear-gradient(to bottom,var(--titleTop),var(--titleFill))}
+#title .c{gap:20px;padding:0 24px}
+.kb{height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-weight:600;white-space:nowrap}
+.logo{font-weight:700;font-size:15px}
+.srch{flex:1;max-width:700px;background:var(--searchFill);border-color:var(--searchFill)}
+.srch input{all:unset;flex:1;color:var(--text);font:600 14px "Geist Mono",monospace}
+.need{margin-left:auto;background:var(--alertFill);color:var(--onAlert);border-color:var(--alert);font-weight:700;box-shadow:0 0 0 1px var(--alert)}
+.need .dot{width:9px;height:9px;border-radius:50%;background:var(--alert);box-shadow:0 0 0 2px var(--onAlert)}
+.ico{width:56px;height:56px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:30px;flex:none}
+.mid{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;color:var(--titleText)}
+.nm{font-size:32px;font-weight:700;line-height:38px}
+.about{font-size:15px;line-height:21px;color:var(--titleDim);max-width:78ch}
+.fs,.xb{background:var(--titleFill);color:var(--titleText);border-color:var(--titleText)}
+html.fx-halo .about,html.fx-halo .kb{text-shadow:0 0 2px var(--fx-halo-c),0 0 4px var(--fx-halo-c)}
+html.fx-bloom .nm{text-shadow:0 0 calc(var(--fx-bloom)*14px) var(--accent),0 0 calc(var(--fx-bloom)*4px) var(--accent)}
+html.fx-chroma .nm{text-shadow:calc(var(--fx-chroma)*-3px) 0 rgba(255,0,90,.7),calc(var(--fx-chroma)*3px) 0 rgba(0,240,255,.7)}
+.fx-hot{caret-color:#fabd2f}
+#ctl{padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1312px}
+#ctl button,#ctl select{height:32px;padding:0 10px;border-radius:6px;background:#1d1715;color:#f2ead6;border:1px solid #5a403a;font:600 13px "Geist Mono",monospace}
+#ctl b{margin-left:8px}
+#info{padding:0 14px;white-space:pre;color:#d9ccb0}
+body.shot #ctl,body.shot #info{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="panel" id="bar"><canvas class="bg" id="cvBar"></canvas>
+    <div class="c">
+      <span class="kb logo">sw1</span>
+      <label class="kb srch">⌕ <input id="q" value="" placeholder="Search open windows" spellcheck="false"></label>
+      <span class="kb">Cards</span><span class="kb">Split</span>
+      <span class="kb need" id="need"><span class="dot"></span>2 need you</span>
+    </div></div>
+  <div class="panel" id="title"><canvas class="bg" id="cvTitle"></canvas>
+    <div class="c">
+      <div class="ico">🎨</div>
+      <div class="mid"><div class="nm" id="nm">sw1tcher V16 reskin</div>
+        <div class="about" id="about">Reskinning Sw1tcher's bar on the Dictate look with 40 skins. Theme engine and FX engine landing in 0.7.0.</div></div>
+      <span class="kb fs" id="fs">↻ Fresh start</span><span class="kb xb" id="xb">✕</span>
+    </div></div>
+</div>
+<div id="ctl"></div>
+<div id="info"></div>
+<script src="tools/sw1-themes.js"></script>
+<script src="fx.js"></script>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const TH = window.SW1_THEMES || [];
+if(Q.get('shot')) document.body.classList.add('shot');
+let cur = Math.max(0, TH.findIndex(t => t.id === (Q.get('theme') || 'dark-red')));
+function css(t){
+  const r = document.documentElement.style, c = t.colors, d = t.derived || {};
+  for(const k in c) r.setProperty('--' + k, c[k]);
+  for(const k in d) r.setProperty('--' + k, d[k]);
+  r.setProperty('--barH', (t.shape && t.shape.barH || 44) + 'px'); r.setProperty('--titleH', (t.shape && t.shape.titleH || 148) + 'px');
+}
+const hb = SW1FX.attach({canvas:$('cvBar'), area:'bar', yOffset:0});
+const ht = SW1FX.attach({canvas:$('cvTitle'), area:'title', yOffset:44});
+SW1FX.trail($('q'));
+function use(i){
+  cur = (i + TH.length) % TH.length; const t = TH[cur];
+  css(t); SW1FX.setTheme(t);
+  SW1FX.attach({canvas:$('cvTitle'), area:'title', yOffset:(t.shape && t.shape.barH) || 44});   /* title.html re-attaches per theme */
+  SW1FX.needsYou($('need'), t.motion.needsYou.style, t.motion.needsYou.speed);
+  $('pick').value = t.id; info();
+  history.replaceState(null, '', '?theme=' + t.id + (Q.get('shot') ? '&shot=1' : '') + (Q.get('rm') ? '&rm=1' : ''));
+}
+function info(){ const t = TH[cur], s = t.shader, m = t.motion;
+  $('info').textContent = `${t.id} · shader ${s.mode} (${s.area}, strength ${s.strength}, speed ${s.speed}, ${s.blend}) · rain ${s.rain.on ? s.rain.area + ' ' + s.rain.amount : 'off'}\n` +
+    `wrapUp ${m.wrapUp.anim} · freshStart ${m.freshStart.anim} · titleIn ${m.titleIn.style} · needsYou ${m.needsYou.style} · trail ${m.trail}\n` + JSON.stringify(SW1FX.stats().hosts); }
+/* controls */
+const ctl = $('ctl'), btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; ctl.appendChild(b); return b; };
+const sel = document.createElement('select'); sel.id = 'pick';
+TH.forEach((t, i) => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.group + ' · ' + t.name; sel.appendChild(o); });
+sel.onchange = () => use(TH.findIndex(t => t.id === sel.value)); ctl.appendChild(sel);
+btn('◀', () => use(cur - 1)); btn('▶', () => use(cur + 1));
+btn('theme wrap-up', () => SW1FX.play(TH[cur].motion.wrapUp.anim, TH[cur].motion.wrapUp.anim === 'shockwave' ? $('xb') : $('nm'), TH[cur].motion.wrapUp.ms));
+btn('theme fresh start', () => SW1FX.play(TH[cur].motion.freshStart.anim, ['shockwave','confetti'].includes(TH[cur].motion.freshStart.anim) ? $('fs') : $('nm'), TH[cur].motion.freshStart.ms));
+btn('theme title-in', () => SW1FX.titleIn($('nm'), TH[cur].motion.titleIn.style, TH[cur].motion.titleIn.ms));
+ctl.appendChild(Object.assign(document.createElement('b'), {textContent:'play:'}));
+for(const k of ['pulse','shockwave','warp','scan','decode','confetti','dissolve','explode','fly'])
+  btn(k, () => SW1FX.play(k, ['shockwave','confetti'].includes(k) ? $('fs') : $('nm'), undefined));
+ctl.appendChild(Object.assign(document.createElement('b'), {textContent:'titleIn:'}));
+for(const k of ['fade','type','decode','holo','neon','drop']) btn(k, () => SW1FX.titleIn($('nm'), k, 450));
+ctl.appendChild(Object.assign(document.createElement('b'), {textContent:'needsYou:'}));
+for(const k of ['blink','ring','shock','glow','pulse','off']) btn(k, () => SW1FX.needsYou($('need'), k, 1.1));
+ctl.appendChild(Object.assign(document.createElement('b'), {textContent:'state:'}));
+let vis = true, rm = !!Q.get('rm');
+btn('visible on/off', () => { vis = !vis; SW1FX.setVisible(vis); });
+btn('reduce on/off', () => { rm = !rm; SW1FX.setReduce(rm); });
+SW1FX.setReduce(rm);
+use(cur);
+setInterval(info, 1000);
+</script>
+</body>
+</html>

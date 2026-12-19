@@ -1,0 +1,158 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "riso-print",
+  "name": "Riso Print",
+  "group": "2027 trends",
+  "mode": "light",
+  "trend": "Human craft / risograph",
+  "default": false,
+  "inspiredBy": "Human craft / risograph print (Kittl, Vistaprint 'tactile craft')",
+  "blurb": "Fluoro pink and riso blue halftone on paper. Hand-made feel.",
+  "colors": {
+    "bar": "#f5f0e6",
+    "accent": "#ff48b0",
+    "titleFill": "#ffe0ef",
+    "text": "#1d2a6e",
+    "titleText": "#16205a",
+    "alert": "#e0201a",
+    "alertFill": "#a5150e",
+    "onAlert": "#ffffff",
+    "ground": "#faf7f0",
+    "meter": "#0078bf",
+    "status": "#0078bf"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 2,
+      "search": 4,
+      "tabs": 4,
+      "button": 4,
+      "icon": 4,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 0,
+    "barBottom": 6,
+    "bevel": 45,
+    "titleTop": 0,
+    "titleBottom": 6
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 6,
+    "blur": 18,
+    "spread": 0,
+    "alpha": 18,
+    "tint": 0,
+    "fade": 14
+  },
+  "shader": {
+    "mode": "halftone",
+    "area": "bar+title",
+    "strength": 35,
+    "speed": 10,
+    "scale": 45,
+    "colors": [
+      "#ff48b0",
+      "#0078bf"
+    ],
+    "blend": "multiply",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": false,
+      "grain": 0.15
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "bounce",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "confetti",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "type",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "'American Typewriter', Courier, monospace",
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#efeae2",
+    "raised": "#e4e0dc",
+    "line": "#cac8ce",
+    "line2": "#9a9db4",
+    "text2": "#37427c",
+    "searchFill": "#bdbdc7",
+    "well": "#e4dfd6",
+    "barTop": "#f5f0e6",
+    "titleTop": "#ffe0ef",
+    "titleDim": "#373b6f",
+    "chip": "#e8cde0",
+    "agentBadge": "#ffb2dc"
+  },
+  "contrast": {
+    "min": 7.0,
+    "pairs": {
+      "text/bar": 11.49,
+      "text/barTop": 11.49,
+      "text/search": 7.0,
+      "text/tabsWell": 9.84,
+      "text/statusPill": 10.9,
+      "titleText/titleFill": 12.36,
+      "titleText/titleTop": 12.36,
+      "about(dim)/titleFill": 8.51,
+      "titleText/chip": 10.26,
+      "titleText/agentBadge": 9.11,
+      "onAlert/alertFill": 7.74
+    },
+    "fixed": [
+      "alertFill #b3170f->#a5150e"
+    ],
+    "pass": true
+  }
+}

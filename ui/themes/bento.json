@@ -1,0 +1,155 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "bento",
+  "name": "Bento",
+  "group": "2027 trends",
+  "mode": "dark",
+  "trend": "Bento grids",
+  "default": false,
+  "inspiredBy": "Bento grids (Apple keynote slides, Linear, Vercel)",
+  "blurb": "Everything is a soft rounded tile. Tidy, modern, one orange accent.",
+  "colors": {
+    "bar": "#111214",
+    "accent": "#ff8a4c",
+    "titleFill": "#1e2024",
+    "text": "#f3f1ec",
+    "titleText": "#f3f1ec",
+    "alert": "#ff5a47",
+    "alertFill": "#a8140a",
+    "onAlert": "#ffffff",
+    "ground": "#0b0c0d",
+    "meter": "#ff8a4c",
+    "status": "#7ee0b5"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 12,
+      "search": 20,
+      "tabs": 20,
+      "button": 16,
+      "icon": 20,
+      "window": 14
+    },
+    "searchSolid": 12,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 0,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 3,
+    "barBottom": 10,
+    "bevel": 8,
+    "titleTop": 5,
+    "titleBottom": 10
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "off",
+    "area": "bar",
+    "strength": 35,
+    "speed": 40,
+    "scale": 50,
+    "colors": [
+      "#ff8a4c"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "pulse",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "shockwave",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "-apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif",
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#18191a",
+    "raised": "#232425",
+    "line": "#3e3f3f",
+    "line2": "#70706f",
+    "text2": "#d8d6d2",
+    "searchFill": "#2c2d2e",
+    "well": "#0c0c0e",
+    "barTop": "#18191b",
+    "titleTop": "#292b2f",
+    "titleDim": "#d5d4d0",
+    "chip": "#16181b",
+    "agentBadge": "#624030"
+  },
+  "contrast": {
+    "min": 7.58,
+    "pairs": {
+      "text/bar": 16.6,
+      "text/barTop": 15.59,
+      "text/search": 12.22,
+      "text/tabsWell": 17.31,
+      "text/statusPill": 15.6,
+      "titleText/titleFill": 14.45,
+      "titleText/titleTop": 12.56,
+      "about(dim)/titleFill": 11.0,
+      "titleText/chip": 15.76,
+      "titleText/agentBadge": 8.11,
+      "onAlert/alertFill": 7.58
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

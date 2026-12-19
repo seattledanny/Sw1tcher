@@ -1,0 +1,103 @@
+/* V18 Skin Studio — shared CSS: fonts, live bar/title extras, the 2 cards, the Ghostty pane, base controls. Takes add their own look on top. */
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+@font-face{font-family:"Fira Code";src:url(fonts/FiraCode.ttf);font-weight:300 700}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/IBMPlexMono-Regular.ttf);font-weight:400}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/IBMPlexMono-Bold.ttf);font-weight:600 900}
+@font-face{font-family:"Space Mono";src:url(fonts/SpaceMono-Regular.ttf);font-weight:400}
+@font-face{font-family:"Space Mono";src:url(fonts/SpaceMono-Bold.ttf);font-weight:600 900}
+@font-face{font-family:"Bungee";src:url(fonts/Bungee.ttf)}
+@font-face{font-family:"Monoton";src:url(fonts/Monoton.ttf)}
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.ttf)}
+@font-face{font-family:"VT323";src:url(fonts/VT323.ttf)}
+@font-face{font-family:"Major Mono Display";src:url(fonts/MajorMonoDisplay.ttf)}
+@font-face{font-family:"Silkscreen";src:url(fonts/Silkscreen.ttf)}
+@font-face{font-family:"Righteous";src:url(fonts/Righteous.ttf)}
+@font-face{font-family:"Orbitron";src:url(fonts/Orbitron.ttf);font-weight:400 900}
+@font-face{font-family:"Rubik Glitch";src:url(fonts/RubikGlitch.ttf)}
+@font-face{font-family:"Shrikhand";src:url(fonts/Shrikhand.ttf)}
+
+/* ---------- live bar + title: the studio's extra knobs ---------- */
+.stg.live .xt .nm{font-family:var(--x-nameFont,var(--x-font));font-size:calc(var(--x-name) * var(--st-nameScale,1))}
+.stg.live .xt .about{font-size:var(--st-about,15px);line-height:1.4}
+.stg.live .xb .kb,.stg.live .xb .tabs .kb,.stg.live .xact .kb{font-size:var(--st-btn,14px)}
+body[data-st-layout="compact"] .stg.live .xt .about{display:none}
+.stg.live .pb,.stg.live .pt{transition:height .18s}
+/* grain overlay (schema overlay.grain) on the live bar + title */
+.stg.live .xb::after,.stg.live .xt::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;opacity:calc(var(--st-grain,0) / 100);mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- the 2 window cards (Cards view look) ---------- */
+.stcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-family:var(--x-font)}
+.stc{position:relative;border-radius:var(--x-r-window);background:var(--x-bar);color:var(--x-text);overflow:hidden;box-shadow:0 0 0 1px var(--x-line),0 var(--x-shY) var(--x-shB) var(--x-shC);min-width:0}
+.stc .stc-h{padding:12px 12px 10px;background:linear-gradient(180deg,var(--x-titleTop),var(--x-titleFill));color:var(--x-titleText)}
+.stc .t1{display:flex;align-items:center;gap:8px;min-width:0}
+.stc .ic{flex:none;font-size:18px}
+.stc .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--x-nameW) calc(17px * var(--st-nameScale,1))/1.25 var(--x-nameFont,var(--x-font))}
+.stc .x{flex:none;width:26px;height:26px;border-radius:var(--x-r-button);border:1px solid var(--x-line2);background:var(--x-panel);color:var(--x-text);font-size:12px}
+.stc .t2{display:flex;gap:6px;margin-top:8px}
+.stc .pill,.stc .chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--x-r-chip);font:600 13px/1 var(--x-font);background:var(--x-chip);color:var(--x-titleText);white-space:nowrap}
+.stc .pill.need{background:var(--x-alertFill);color:var(--x-onAlert);box-shadow:0 0 0 1px var(--x-alert)}
+.stc .pill.need i{width:8px;height:8px;border-radius:50%;background:var(--x-onAlert)}
+.stc .pill.work{box-shadow:0 0 0 1px var(--x-meter)}
+.stc .stc-c{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--x-panel);border-block:1px solid var(--x-line);font:600 13px/1 var(--x-font)}
+.stc .stc-c>span:first-child{flex:1}
+.stc .cells{display:flex;gap:2px}.stc .cells i{width:7px;height:12px;border-radius:2px;background:var(--x-line)}.stc .cells i.f{background:var(--x-meter)}
+.stc .stc-b{padding:10px 12px 12px;font:400 13px/1.55 var(--x-font);color:var(--x-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* needs you on the card follows motion.needsYou */
+.stc.need{--ny-s:1.4s}
+.stc.need[data-ny="blink"]{animation:nyBlink var(--ny-s) steps(2,jump-none) infinite}
+.stc.need[data-ny="pulse"]{animation:nyPulse var(--ny-s) ease-in-out infinite}
+.stc.need[data-ny="glow"]{animation:nyGlow var(--ny-s) ease-in-out infinite}
+.stc.need[data-ny="ring"]{animation:nyRing var(--ny-s) ease-out infinite}
+.stc.need[data-ny="shock"]{animation:nyShock var(--ny-s) ease-out infinite}
+@keyframes nyBlink{0%{box-shadow:0 0 0 2px var(--x-alert)}100%{box-shadow:0 0 0 1px var(--x-line)}}
+@keyframes nyPulse{0%,100%{box-shadow:0 0 0 1px var(--x-alert)}50%{box-shadow:0 0 0 3px var(--x-alert)}}
+@keyframes nyGlow{0%,100%{box-shadow:0 0 0 1px var(--x-alert),0 0 0 var(--x-alert)}50%{box-shadow:0 0 0 1px var(--x-alert),0 0 22px var(--x-alert)}}
+@keyframes nyRing{0%{box-shadow:0 0 0 1px var(--x-alert),0 0 0 0 color-mix(in srgb,var(--x-alert) 80%,transparent)}100%{box-shadow:0 0 0 1px var(--x-alert),0 0 0 12px transparent}}
+@keyframes nyShock{0%{box-shadow:0 0 0 1px var(--x-alert),0 0 0 0 var(--x-alert);transform:scale(1)}8%{transform:scale(1.012)}100%{box-shadow:0 0 0 1px var(--x-alert),0 0 0 22px transparent;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stc.need{animation:none!important;box-shadow:0 0 0 2px var(--x-alert)}}
+
+/* ---------- Ghostty pane ---------- */
+.stterm{border-radius:10px;overflow:hidden;background:var(--tm-bg);color:var(--tm-fg);font:400 13px/1.6 var(--tm-font,"Geist Mono");box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.45)}
+.stterm .tb{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:color-mix(in srgb,var(--tm-bg) 80%,#000);font-size:11px;opacity:.9}
+.stterm .tb i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.stterm .tb i:nth-child(2){background:#febc2e}.stterm .tb i:nth-child(3){background:#28c840}
+.stterm .tb span{margin-left:8px}
+.stterm .tbody{position:relative;padding:10px 12px 12px;min-height:96px;overflow:hidden}
+.stterm .ln{position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stterm .p{color:var(--tm-ac)}.stterm .d{opacity:.75}.stterm .a{color:var(--tm-ac)}
+.stterm .cur{display:inline-block;width:8px;height:15px;vertical-align:-3px;background:var(--tm-ac);animation:cur 1s steps(2) infinite}
+@keyframes cur{50%{opacity:0}}
+.stterm .cfxT{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--tm-k)}
+.stterm[data-style="crt"] .cfxT{background:repeating-linear-gradient(180deg,rgba(0,0,0,.55) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 50px rgba(0,0,0,.9)}
+.stterm[data-style="crt"] .ln{text-shadow:0 0 6px var(--tm-fg)}
+.stterm[data-style="glow"] .ln{text-shadow:0 0 calc(var(--tm-k) * 16px) var(--tm-ac),0 0 2px var(--tm-fg)}
+.stterm[data-style="rain"] .cfxT{inset:-120px 0 0;background:repeating-linear-gradient(90deg,transparent 0 23px,color-mix(in srgb,var(--tm-ac) 55%,transparent) 23px 25px,transparent 25px 61px);
+  -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 16px,transparent 16px 44px);animation:tmRain 1.2s linear infinite}
+@keyframes tmRain{to{transform:translateY(88px)}}
+.stterm[data-style="stars"] .cfxT{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 140px 80px,#fff,transparent),radial-gradient(2px 2px at 260px 20px,var(--tm-ac),transparent),radial-gradient(1px 1px at 330px 60px,#fff,transparent);
+  background-size:380px 110px;animation:tmPan 14s linear infinite}
+@keyframes tmPan{to{background-position:-380px 0}}
+.stterm[data-style="grain"] .cfxT{mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- base controls (takes restyle with --g-* vars) ---------- */
+.st-sl{display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:12px;min-height:34px}
+.st-sl .lb,.st-ch .lb,.st-co .lb,.st-tg .lb{font:600 14px/1.2 "Geist Mono",monospace;color:var(--g-fg)}
+.st-sl input{width:100%;accent-color:var(--g-acc,#8aa4ff)}
+.st-sl .vv{font:600 14px/1 "Geist Mono",monospace;text-align:right;color:var(--g-fg)}
+.st-ch{display:flex;flex-direction:column;gap:6px}
+.st-ch .opts{display:flex;flex-wrap:wrap;gap:6px}
+.st-ch .opt{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--g-line);background:var(--g-raised);color:var(--g-fg);font:600 14px/30px "Geist Mono",monospace;white-space:nowrap}
+.st-ch .opt:hover{border-color:var(--g-dim)}
+.st-ch .opt.on{background:var(--g-fg);color:var(--g-bg);border-color:var(--g-fg)}
+.st-co{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:9px;background:var(--g-raised);box-shadow:inset 0 0 0 1px var(--g-line);cursor:pointer}
+.st-co input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.st-co .sw{width:24px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.4)}
+.st-co .lb{flex:1}
+.st-co code{font:500 13px/1 "Geist Mono",monospace;color:var(--g-dim)}
+.st-tg{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:34px}
+.st-tg input{display:none}
+.st-tg .kn{width:38px;height:22px;border-radius:11px;background:var(--g-line);position:relative;transition:background .15s}
+.st-tg .kn::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.st-tg input:checked+.kn{background:var(--g-acc,#8aa4ff)}.st-tg input:checked+.kn::after{transform:translateX(16px)}
+:focus-visible{outline:2px solid var(--g-acc,#8aa4ff);outline-offset:2px}

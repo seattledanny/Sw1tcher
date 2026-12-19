@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Skin Studio</title>
+<link rel="stylesheet" href="studio/x.css"><link rel="stylesheet" href="studio/browser.css"><link rel="stylesheet" href="studio/studio.css">
+<style>
+:root{--g-bg:#131315;--g-panel:#1a1a1d;--g-raised:#232327;--g-well:#0d0d0f;--g-line:#33333a;--g-fg:#f2f0ea;--g-dim:#aeaca5;--g-acc:#9db2ff}
+body{background:var(--g-bg);color:var(--g-fg)}
+.bench{position:fixed;left:0;right:0;bottom:0;top:calc(var(--x-barH) + var(--x-titleH));display:grid;grid-template-columns:208px 1fr 500px;background:var(--g-bg);transition:top .18s}
+/* left: the 8 steps */
+.rail{display:flex;flex-direction:column;border-right:1px solid var(--g-line);background:var(--g-panel);padding:14px 10px;gap:2px;overflow:auto}
+.rail .hd{font:500 12px/1.4 "Geist Mono";color:var(--g-dim);padding:2px 10px 12px}.rail .hd b{display:block;color:var(--g-fg);font-size:13px}
+.rail button{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--g-fg);font:600 14px/1 "Geist Mono";text-align:left}
+.rail button:hover{background:var(--g-raised)}
+.rail button .n{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 12px/1 "Geist Mono";background:var(--g-raised);box-shadow:inset 0 0 0 1px var(--g-line)}
+.rail button.done .n{background:#2f4a36;color:#bff0c9;box-shadow:none}
+.rail button.on{background:var(--g-fg);color:var(--g-bg)}.rail button.on .n{background:var(--g-bg);color:var(--g-fg);box-shadow:none}
+.rail .opt7{margin-left:auto;font:500 11px/1 "Geist Mono";color:var(--g-dim)}.rail button.on .opt7{color:#55534d}
+.rail .sp{flex:1}
+.rail .all{height:38px;border:1px dashed var(--g-line)!important;justify-content:center}
+/* middle: the current step */
+.work{display:flex;flex-direction:column;min-width:0;min-height:0}
+.wh{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"k t d" "h h h";align-items:center;column-gap:12px;row-gap:6px;padding:12px 22px 11px;border-bottom:1px solid var(--g-line)}.wh .k{grid-area:k}.wh h2{grid-area:t}.wh .hint{grid-area:h}.wh .dice{grid-area:d}
+.wh .k{font:600 13px/1 "Geist Mono";color:var(--g-dim);white-space:nowrap}
+.wh h2{margin:0;font:700 20px/1 "Geist Mono";letter-spacing:-.02em;white-space:nowrap}
+.wh .hint{font:500 13px/1.3 "Geist Mono";color:var(--g-dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal}
+.btn{height:34px;padding:0 13px;border-radius:8px;border:1px solid var(--g-line);background:var(--g-raised);color:var(--g-fg);font:600 14px/32px "Geist Mono";white-space:nowrap}
+.btn:hover{border-color:var(--g-dim)}.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--g-fg);color:var(--g-bg);border-color:var(--g-fg)}
+.btn.dice{font-size:15px}
+.body{flex:1;overflow:auto;padding:16px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.wf{display:flex;align-items:center;gap:10px;padding:10px 22px;border-top:1px solid var(--g-line)}
+.wf .sp{flex:1}
+.lbl{font:700 12px/1 "Geist Mono";letter-spacing:.08em;text-transform:uppercase;color:var(--g-dim);margin-top:4px}
+/* step 1 */
+.vibe{display:flex;gap:8px}.vibe input{flex:1;height:42px;border-radius:9px;border:1px solid var(--g-line);background:var(--g-well);color:var(--g-fg);padding:0 14px;font:500 15px/1 "Geist Mono";outline:none}
+.vibe input:focus{border-color:var(--g-acc)}
+.ideas{display:flex;flex-wrap:wrap;gap:6px}.ideas button{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--g-line);background:transparent;color:var(--g-fg);font:500 13px/26px "Geist Mono"}
+.ideas button:hover{background:var(--g-raised)}
+.skl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.skl button{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:7px;border:1px solid var(--g-line);background:var(--g-panel);color:var(--g-fg);font:600 13px/1 "Geist Mono";text-align:left;min-width:0}
+.skl button:hover{border-color:var(--g-dim)}.skl button.on{border-color:var(--g-fg);box-shadow:inset 0 0 0 1px var(--g-fg)}
+.skl .sw{display:flex;flex:none}.skl .sw i{width:9px;height:18px}.skl .sw i:first-child{border-radius:3px 0 0 3px}.skl .sw i:last-child{border-radius:0 3px 3px 0}
+.skl span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* step 2 */
+.base3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.base3 .st-co{height:64px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:0 12px 0 52px}
+.base3 .st-co .lb{flex:none}.base3 .st-co .sw{position:absolute;left:12px;top:16px;width:30px;height:30px}
+.read{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;background:var(--g-panel);box-shadow:inset 0 0 0 1px var(--g-line);font:600 14px/1.3 "Geist Mono"}
+.read .ab{flex:none;padding:6px 10px;border-radius:7px;font:700 15px/1 "Geist Mono"}
+.read.good .ab{background:#2f4a36;color:#c9f5d3}.read.ok .ab{background:#4a4120;color:#ffe9a6}.read.hard .ab{background:#5a1d17;color:#ffd6cf}
+.read .w{flex:1}.read small{display:block;font-weight:500;color:var(--g-dim);font-size:12px;margin-top:2px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{position:relative;height:54px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:rgba(0,0,0,.62);color:#fff;font:600 11px/1.2 "Geist Mono"}
+.slot .tag{position:absolute;right:4px;top:4px;height:16px;line-height:16px;font-size:10px;padding:0 5px;background:rgba(0,0,0,.6);color:#fff}
+.slot .rs{position:absolute;left:4px;top:4px;z-index:2;width:18px;height:18px;border-radius:4px;border:0;padding:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;display:none}
+.slot.tuned .rs{display:block}
+/* step 3 */
+.fontl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.fontl button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:9px 12px;border-radius:8px;border:1px solid var(--g-line);background:var(--g-panel);color:var(--g-fg);text-align:left}
+.fontl button:hover{border-color:var(--g-dim)}.fontl button.on{border-color:var(--g-fg);box-shadow:inset 0 0 0 1px var(--g-fg)}
+.fontl .s{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;max-width:100%}.fontl .n{font:500 12px/1 "Geist Mono";color:var(--g-dim)}
+.fontl.disp .s{font-size:21px}
+/* step 5 */
+.shl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.shl button{position:relative;height:52px;border-radius:8px;border:1px solid var(--g-line);background:var(--g-well);color:var(--g-fg);font:600 12px/1 "Geist Mono";overflow:hidden;display:flex;align-items:flex-end;padding:6px 8px}
+.shl button.on{border-color:var(--g-fg);box-shadow:inset 0 0 0 1px var(--g-fg)}
+.shl button .pv{position:absolute;inset:0;opacity:.75}
+.shl button span{position:relative}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.two .st-sl{grid-template-columns:92px 1fr 46px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* step 7 + 8 */
+pre.cfg{margin:0;padding:10px 12px;border-radius:8px;background:var(--g-well);box-shadow:inset 0 0 0 1px var(--g-line);font:500 12px/1.5 "Geist Mono";color:#d8d6cf;white-space:pre-wrap}
+.nm8{width:100%;height:46px;border-radius:9px;border:1px solid var(--g-line);background:var(--g-well);color:var(--g-fg);padding:0 14px;font:700 18px/1 "Geist Mono";outline:none}
+.mine{display:flex;flex-direction:column;gap:6px}
+.mine button{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:7px;border:1px solid var(--g-line);background:var(--g-panel);color:var(--g-fg);font:600 13px/1 "Geist Mono";text-align:left}
+.empty{font:500 13px/1.5 "Geist Mono";color:var(--g-dim)}
+/* right: cards + ghostty */
+.side{border-left:1px solid var(--g-line);padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;background:var(--x-ground)}
+.side .lbl{color:color-mix(in srgb,var(--x-text) 70%,transparent)}
+.side .stcards{grid-template-columns:1fr;gap:10px}
+.side .stterm{flex:none}
+.mlabel{bottom:62px}
+</style></head>
+<body>
+<div id="live"></div>
+<div class="bench">
+  <nav class="rail" id="rail"><div class="hd"><b>Skin Studio</b>build your own skin</div></nav>
+  <section class="work">
+    <div class="wh"><span class="k" id="sk">Step 1 of 8</span><h2 id="st">Start from</h2><span class="hint" id="sh"></span>
+      <button class="btn dice" id="dice" title="shuffle this step">🎲 shuffle</button></div>
+    <div class="body" id="body"></div>
+    <div class="wf"><button class="btn" id="undo" title="⌘Z">↶ undo</button><button class="btn" id="redo" title="⇧⌘Z">↷ redo</button><span class="sp"></span>
+      <button class="btn" id="back">← back</button><button class="btn pri" id="next">next →</button></div>
+  </section>
+  <aside class="side"><div class="lbl" id="cl">Your cards</div><div id="cards"></div><div class="lbl" id="tl" hidden>Ghostty</div><div id="term" hidden></div></aside>
+</div>
+<script src="studio/theme.js"></script><script src="studio/fx.js"></script><script src="studio/skins.js"></script><script src="studio/browser.js"></script><script src="studio/studio.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), E=ST.el, esc=ST.esc;
+ST.mount($('#live')); ST.cards($('#cards')); ST.term($('#term'));
+let cur=0; const seen=new Set([0]);
+const rail=$('#rail');
+ST.STEPS.forEach((s,i)=>{ const b=E('button','','<span class="n">'+s.n+'</span><span>'+s.title+'</span>'+(s.id==='ghostty'?'<span class="opt7">optional</span>':'')); b.addEventListener('click',()=>go(i)); rail.appendChild(b); });
+rail.appendChild(E('div','sp'));
+const all=E('button','all','🎲 shuffle all'); all.addEventListener('click',()=>{ ST.shuffleAll(); ST.toast('🎲 a whole new skin · ⌘Z to undo'); draw(); }); rail.appendChild(all);
+
+function go(i){ cur=Math.max(0,Math.min(7,i)); seen.add(cur); draw(); }
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>cur===7?ST.save($('.nm8')&&$('.nm8').value):go(cur+1);
+$('#dice').onclick=()=>{ ST.shuffle(ST.STEPS[cur].id); draw(); };
+$('#undo').onclick=ST.undo; $('#redo').onclick=ST.redo;
+ST.on('hist',()=>{ $('#undo').disabled=!ST.canUndo; $('#redo').disabled=!ST.canRedo; });
+
+function draw(){ const s=ST.STEPS[cur];
+  rail.querySelectorAll('button:not(.all)').forEach((b,i)=>{ b.classList.toggle('on',i===cur); b.classList.toggle('done',seen.has(i)&&i!==cur); });
+  $('#sk').textContent='Step '+s.n+' of 8'; $('#st').textContent=s.title; $('#sh').textContent=s.hint;
+  $('#back').disabled=cur===0; $('#next').textContent=cur===7?'✓ save skin':'next →';
+  const tOn=s.id==='ghostty'; $('#term').hidden=!tOn; $('#tl').hidden=!tOn; $('.side .stcards').style.display=tOn?'none':''; $('#cl').hidden=tOn;
+  const B=$('#body'); B.innerHTML=''; (STEP[s.id]||(()=>{}))(B); }
+
+const sw=r=>'<span class="sw">'+['bar','titleFill','accent','text'].map(k=>'<i style="background:'+r[k]+'"></i>').join('')+'</span>';
+const STEP={
+  start(B){
+    B.appendChild(E('div','lbl','Type a vibe'));
+    const v=E('div','vibe','<input placeholder="rainy neon Tokyo" spellcheck="false"><button class="btn pri">make a draft</button>'); B.appendChild(v);
+    const inp=v.querySelector('input'), mk=()=>{ if(!inp.value.trim()) inp.value='rainy neon Tokyo'; const n=ST.start('vibe',inp.value); ST.toast('✨ first draft: '+n); draw(); };
+    v.querySelector('button').onclick=mk; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') mk(); });
+    const ideas=E('div','ideas'); ['rainy neon Tokyo','forest cabin','sunset drive','arcade','first snow','forge','deep space','vapor mall','green phosphor','clean paper'].forEach(t=>{ const b=E('button','',esc(t)); b.onclick=()=>{ inp.value=t; mk(); }; ideas.appendChild(b); }); B.appendChild(ideas);
+    B.appendChild(E('div','lbl','Or start from a skin · or <button class="btn" id="blank" style="height:26px;line-height:24px;font-size:12px;margin-left:6px">blank</button>'));
+    B.querySelector('#blank').onclick=()=>{ ST.start('blank'); ST.toast('blank canvas'); draw(); };
+    const g=E('div','skl'); SB.SKINS.forEach(s=>{ const b=E('button','',sw(s.t.colors)+'<span class="t">'+esc(s.name)+'</span>'); b.title=s.blurb; b.onclick=()=>{ ST.start('skin',s.id); g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }; g.appendChild(b); }); B.appendChild(g); },
+  colors(B){
+    B.appendChild(E('div','lbl','Pick 3'));
+    const b3=E('div','base3'); [['bar','Background'],['accent','Accent'],['text','Text']].forEach(([k,l])=>b3.appendChild(ST.ui.color({label:l,get:()=>ST.resolved()&&(k==='text'?ST.get('colors.text'):ST.resolved().colors[k]),set:v=>ST.set('colors.'+k,v)}))); B.appendChild(b3);
+    const rd=E('div','read'); B.appendChild(rd);
+    ST.ui.sync(()=>{ if(!rd.isConnected) return; const r=ST.readability(); rd.className='read '+r.level;
+      rd.innerHTML='<span class="ab">'+r.ratio+':1</span><span class="w">'+r.word+(r.nudged?'<small>The bar paints it a touch '+(ST.resolved().mode==='dark'?'lighter':'darker')+' ('+r.painted+') so every word stays 7:1.</small>':'<small>Text on background. 7:1 or better is the house rule.</small>')+'</span>'+(r.nudged&&r.level!=='good'?'<button class="btn" id="fix">use the fix</button>':'');
+      const f=rd.querySelector('#fix'); if(f) f.onclick=ST.useFix; });
+    B.appendChild(E('div','lbl','The other 8 · filled in for you · click one to fine-tune'));
+    const sl=E('div','slots'); B.appendChild(sl);
+    const drawSlots=()=>{ if(!sl.isConnected) return; sl.innerHTML=''; ST.slots().filter(x=>!x.base).forEach(x=>{ const d=E('label','slot'+(x.auto?'':' tuned'));
+      d.style.background=x.hex; d.innerHTML='<input type="color" value="'+x.hex+'"><button class="rs" title="back to auto">↺</button>'+(x.auto?'<span class="tag">auto</span>':'')+'<span class="cap"><span>'+x.label+'</span><span>'+x.hex+'</span></span>';
+      d.querySelector('input').addEventListener('input',e=>ST.set('colors.'+x.k,e.target.value)); d.querySelector('.rs').onclick=e=>{ e.preventDefault(); ST.untune(x.k); }; sl.appendChild(d); }); };
+    ST.on('change',p=>{ if(!document.activeElement||!document.activeElement.closest('.slot')) drawSlots(); }); drawSlots(); },
+  fonts(B){
+    B.appendChild(E('div','lbl','Coding font · everything'));
+    const a=E('div','fontl'); ST.FONTS.code.forEach(([f,l])=>{ const b=E('button','','<span class="s" style="font-family:\''+f+'\'">sw1 ⌕ search  0Oo 1lI {}</span><span class="n">'+esc(l)+'</span>'); b.dataset.v=f; b.onclick=()=>ST.set('type.family',f); a.appendChild(b); }); B.appendChild(a);
+    B.appendChild(E('div','lbl','Fun font · chat name only'));
+    const d=E('div','fontl disp'); ST.FONTS.display.forEach(([f,l])=>{ const b=E('button','','<span class="s" style="font-family:'+(f?'\''+f+'\'':'var(--x-font)')+'">blog redesign</span><span class="n">'+esc(l)+'</span>'); b.dataset.v=f; b.onclick=()=>ST.set('type.nameFamily',f); d.appendChild(b); }); B.appendChild(d);
+    ST.ui.sync(()=>{ a.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(ST.get('type.family')||'Geist Mono'))); d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(ST.get('type.nameFamily')||''))); }); },
+  size(B){
+    B.appendChild(E('div','lbl','How big'));
+    B.appendChild(ST.ui.slider({label:'Chat name',path:'shape.nameSize',min:20,max:40,unit:' px'}));
+    B.appendChild(ST.ui.slider({label:'About line',path:'type.aboutSize',min:12,max:18,unit:' px'}));
+    B.appendChild(ST.ui.slider({label:'Buttons',path:'type.buttonSize',min:12,max:16,unit:' px'}));
+    B.appendChild(E('div','lbl','Shape'));
+    B.appendChild(ST.ui.choice({label:'',options:[['compact','compact'],['roomy','roomy']],get:()=>ST.get('shape.layout')||'roomy',set:ST.setLayout}));
+    B.appendChild(ST.ui.slider({label:'Bar height',path:'shape.barH',min:32,max:64,unit:' px'}));
+    B.appendChild(ST.ui.slider({label:'Title height',path:'shape.titleH',min:96,max:200,unit:' px'}));
+    B.appendChild(ST.ui.slider({label:'Corners',min:0,max:20,unit:' px',get:ST.getCorners,set:ST.setCorners})); },
+  bg(B){
+    B.appendChild(ST.ui.choice({label:'Kind',options:[['solid','solid'],['gradient','gradient'],['shader','moving shader']],get:ST.getBgKind,set:k=>{ ST.bgKind(k); draw(); }}));
+    const k=ST.getBgKind();
+    if(k==='gradient') B.appendChild(ST.ui.slider({label:'Depth',min:0,max:80,unit:'%',get:()=>ST.R.gradDepth||50,set:ST.setDepth}));
+    { B.appendChild(E('div','lbl',k==='shader'?'Shader':'Moving shaders · click one to try it'));
+      const g=E('div','shl'); ST.SHADERS.filter(x=>x[0]!=='off').forEach(([m,l])=>{ const b=E('button','','<span class="pv stg vis" data-fx="'+m+'" data-mode="dark"><span class="cfx" style="position:absolute;inset:0"></span></span><span>'+l+'</span>'); b.dataset.v=m; b.onclick=()=>{ const was=ST.getBgKind(); ST.setShader(m); if(was!=='shader') draw(); }; g.appendChild(b); }); B.appendChild(g);
+      ST.ui.sync(()=>{ g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.getShader())); const r=ST.resolved(); if(r) g.querySelectorAll('.pv').forEach(p=>{ p.style.setProperty('--c1',r.colors.accent); p.style.setProperty('--c2',r.colors.alert); p.style.setProperty('--c3',r.colors.meter); p.style.setProperty('--rain',r.colors.accent); p.style.setProperty('--fxs','4s'); p.style.background=r.colors.bar; }); });
+      if(k!=='shader') return; const t=E('div','two'); t.appendChild(ST.ui.slider({label:'Strength',path:'shader.strength',min:0,max:100,unit:'%'})); t.appendChild(ST.ui.slider({label:'Speed',path:'shader.speed',min:0,max:100,unit:'%'})); B.appendChild(t);
+      B.appendChild(ST.ui.choice({label:'Where',options:[['bar','bar'],['title','title bar'],['bar+title','both']],get:()=>ST.get('shader.area')||'bar',set:v=>{ ST.set('shader.area',v); ST.set('shader.rain.area',v==='bar'?'bar':'bar+title'); }})); }
+  },
+  fx(B){
+    B.appendChild(E('div','lbl','Overlays'));
+    const t=E('div','two');
+    t.appendChild(ST.ui.slider({label:'Scanlines',path:'shader.overlay.scanlines',min:0,max:60,unit:'%'})); t.appendChild(ST.ui.slider({label:'Glow',path:'shader.overlay.bloom',min:0,max:60,unit:'%'}));
+    t.appendChild(ST.ui.slider({label:'Grain',path:'shader.overlay.grain',min:0,max:60,unit:'%'})); t.appendChild(ST.ui.slider({label:'Vignette',path:'shader.overlay.vignette',min:0,max:60,unit:'%'})); B.appendChild(t);
+    const ti=E('div','row'); ti.appendChild(ST.ui.choice({label:'Name comes in',options:ST.TITLE_IN,get:()=>ST.get('motion.titleIn.style')||'fade',set:v=>{ ST.set('motion.titleIn.style',v); setTimeout(ST.replayTitle,30); }}));
+    const rp=E('button','btn','▶ replay'); rp.onclick=ST.replayTitle; ti.appendChild(rp); B.appendChild(ti);
+    const ny=E('div','row'); ny.appendChild(ST.ui.choice({label:'"Needs you" calls by',options:ST.NEEDS,get:()=>ST.get('motion.needsYou.style')||'blink',set:v=>ST.set('motion.needsYou.style',v)})); B.appendChild(ny);
+    B.appendChild(ST.ui.slider({label:'Call speed',path:'motion.needsYou.speed',min:.4,max:2.5,step:.1,fmt:v=>v.toFixed(1)+'×'})); },
+  ghostty(B){
+        B.appendChild(ST.ui.choice({label:'Terminal look',options:ST.TERM,get:()=>ST.get('terminal.style')||'off',set:v=>ST.set('terminal.style',v)}));
+    B.appendChild(ST.ui.slider({label:'Strength',path:'terminal.strength',min:0,max:100,unit:'%'}));
+    B.appendChild(E('div','lbl','What goes in your Ghostty config'));
+    const pre=E('pre','cfg'); B.appendChild(pre); ST.ui.sync(()=>{ pre.textContent=ST.ghosttyConfig(); }); },
+  save(B){
+    B.appendChild(E('div','lbl','Name it'));
+    const n=E('input','nm8'); n.value=ST.get('name')||'My skin'; n.spellcheck=false; n.addEventListener('input',()=>ST.set('name',n.value,{quiet:true})); n.addEventListener('keydown',e=>{ if(e.key==='Enter') ST.save(n.value); }); B.appendChild(n);
+    const r=E('div','row'); const sv=E('button','btn pri','✓ save to my skins'); sv.onclick=()=>ST.save(n.value); const dl=E('button','btn','⇩ download .json'); dl.onclick=ST.download; r.append(sv,dl); B.appendChild(r);
+    B.appendChild(E('div','lbl','Mine'));
+    const m=E('div','mine'); B.appendChild(m);
+    const dm=()=>{ const l=ST.mine(); m.innerHTML=l.length?'':'<div class="empty">Nothing saved yet. Your skins show here and in the sw1 menu under Mine.</div>';
+      l.forEach(x=>{ const b=E('button','',sw(x.colors)+'<span>'+esc(x.name)+'</span>'); b.onclick=()=>{ ST.load(x,'skin'); n.value=x.name; ST.toast('opened '+x.name); }; m.appendChild(b); }); };
+    ST.on('saved',()=>m.isConnected&&dm()); dm(); }};
+draw();
+const P=new URLSearchParams(location.search); if(P.get('step')) go(+P.get('step')-1); if(P.has('shot')) document.body.classList.add('shot');
+</script>
+</body></html>

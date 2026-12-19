@@ -1,0 +1,155 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "cyberpunk",
+  "name": "Cyberpunk",
+  "group": "Neon / synth",
+  "mode": "dark",
+  "default": false,
+  "inspiredBy": "Cyberpunk 2077 UI",
+  "blurb": "Hazard yellow title, black type, square corners, glitch.",
+  "colors": {
+    "bar": "#0b0b10",
+    "accent": "#00f0ff",
+    "titleFill": "#fcee0a",
+    "text": "#e8fdff",
+    "titleText": "#000000",
+    "alert": "#ff003c",
+    "alertFill": "#8c0021",
+    "onAlert": "#ffffff",
+    "ground": "#0a0a0f",
+    "meter": "#fcee0a",
+    "status": "#00f0ff"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 0,
+      "search": 0,
+      "tabs": 0,
+      "button": 0,
+      "icon": 0,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "hologram",
+    "area": "bar",
+    "strength": 40,
+    "speed": 60,
+    "scale": 50,
+    "colors": [
+      "#00f0ff",
+      "#ff003c"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0.4,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "shock",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "dissolve",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "decode",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "decode",
+      "ms": 350
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": null,
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#121217",
+    "raised": "#1d1e23",
+    "line": "#373b40",
+    "line2": "#687174",
+    "text2": "#cde0e2",
+    "searchFill": "#444a4e",
+    "well": "#07070b",
+    "barTop": "#1a1a1e",
+    "titleTop": "#fcef1e",
+    "titleDim": "#232101",
+    "chip": "#e3d609",
+    "agentBadge": "#b0ef54"
+  },
+  "contrast": {
+    "min": 8.53,
+    "pairs": {
+      "text/bar": 18.63,
+      "text/barTop": 16.46,
+      "text/search": 8.53,
+      "text/tabsWell": 19.08,
+      "text/statusPill": 17.72,
+      "titleText/titleFill": 17.37,
+      "titleText/titleTop": 17.5,
+      "about(dim)/titleFill": 13.47,
+      "titleText/chip": 13.89,
+      "titleText/agentBadge": 15.32,
+      "onAlert/alertFill": 9.83
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

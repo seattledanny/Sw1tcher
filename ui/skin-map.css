@@ -1,0 +1,15 @@
+/* 0.7.3: skins reach every view. theme.js sets the --x-* skin colors on <html>; once a skin is applied
+   (body[data-skin]), the older palette names that cards / search / menus read are pointed at them. Before a skin
+   arrives, the gruvbox block in shared.css stays in charge. */
+body[data-skin]{
+  --page:var(--x-well); --wall1:var(--x-well); --wall2:var(--x-well);
+  --bg0:var(--x-bar); --bg1:var(--x-line); --bd2:var(--x-line2);
+  --fg:var(--x-text); --fg2:var(--x-text2); --fgx:var(--x-text);
+  --panel:var(--x-panel); --row:var(--x-raised); --sel:var(--x-titleFill); --term:var(--x-panel); --bar:var(--x-bar);
+  --green:var(--x-accent);
+  --s0:var(--x-alert); --s1:var(--x-meter); --s2:var(--x-status);
+  --mono:var(--x-font);
+  --k-accentFill:var(--x-titleFill); --k-onAccent:var(--x-titleText);
+  --k-alertFill:var(--x-alertFill); --k-onAlert:var(--x-onAlert);
+  --k-rchip:var(--x-r-chip); --k-rpanel:var(--x-r-button);
+}

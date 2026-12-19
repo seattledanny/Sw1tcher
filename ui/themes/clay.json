@@ -1,0 +1,155 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "clay",
+  "name": "Clay",
+  "group": "2027 trends",
+  "mode": "light",
+  "trend": "Tactile / claymorphism",
+  "default": false,
+  "inspiredBy": "Claymorphism + WGSN S/S 27 key colour Clay",
+  "blurb": "Puffy, squishy, warm clay pink. The friendly one.",
+  "colors": {
+    "bar": "#f3e3da",
+    "accent": "#c7684a",
+    "titleFill": "#ecc6b4",
+    "text": "#3a2219",
+    "titleText": "#2e1810",
+    "alert": "#b3261e",
+    "alertFill": "#9a1f18",
+    "onAlert": "#ffffff",
+    "ground": "#faf0ea",
+    "meter": "#c7684a",
+    "status": "#c7684a"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 14,
+      "search": 22,
+      "tabs": 22,
+      "button": 20,
+      "icon": 24,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 0,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 30,
+    "barBottom": 8,
+    "bevel": 70,
+    "titleTop": 30,
+    "titleBottom": 10
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 34,
+    "spread": 0,
+    "alpha": 40,
+    "tint": 0,
+    "fade": 14
+  },
+  "shader": {
+    "mode": "off",
+    "area": "bar",
+    "strength": 35,
+    "speed": 40,
+    "scale": 50,
+    "colors": [
+      "#c7684a"
+    ],
+    "blend": "multiply",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": false,
+      "grain": 0
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "bounce",
+      "speed": 1.1
+    },
+    "wrapUp": {
+      "anim": "pulse",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "pulse",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "drop",
+      "ms": 450
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 800,
+    "display": "'SF Pro Rounded', ui-rounded, 'Avenir Next', sans-serif",
+    "nameCase": "none",
+    "nameTracking": -0.02,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#edddd4",
+    "raised": "#e4d4cb",
+    "line": "#cebcb3",
+    "line2": "#a59289",
+    "text2": "#503930",
+    "searchFill": "#c3b1a8",
+    "well": "#e2d3cb",
+    "barTop": "#f7ebe5",
+    "titleTop": "#f2d7ca",
+    "titleDim": "#493027",
+    "chip": "#d9b5a4",
+    "agentBadge": "#e1aa94"
+  },
+  "contrast": {
+    "min": 7.15,
+    "pairs": {
+      "text/bar": 11.82,
+      "text/barTop": 12.63,
+      "text/search": 7.15,
+      "text/tabsWell": 10.13,
+      "text/statusPill": 11.17,
+      "titleText/titleFill": 10.61,
+      "titleText/titleTop": 12.24,
+      "about(dim)/titleFill": 7.67,
+      "titleText/chip": 8.85,
+      "titleText/agentBadge": 8.27,
+      "onAlert/alertFill": 8.13
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher bar</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="x.css">
+</head>
+<body data-panel="bar" data-theme="gruvbox">
+<!-- 0.7.0 Bar Lab bar (BAR-LAB-SPEC.md, roomy): sw1 menu · solid search · window/cards/split/agents tabs · needs-you. 44 px visible, 8 px shadow room. -->
+<div class="xb" id="bar">
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <button class="kb logo" id="logo" tabindex="-1" title="sw1 menu: skins, settings, quit" aria-label="sw1 menu" aria-haspopup="menu">sw<span class="one">1</span><span class="car" aria-hidden="true">▾</span></button>
+  <button class="kb srch" id="srch" tabindex="-1" aria-label="search open windows"><span class="sq" aria-hidden="true">⌕</span><span class="st" id="stx"></span><span class="r" id="kq"></span></button>
+  <span class="rt">
+    <button class="kb newc" id="newc" tabindex="-1" title="Start a new chat" aria-label="start a new chat">＋ new chat</button>
+    <span class="tabs" role="group" aria-label="view">
+      <button class="kb" id="cards" tabindex="-1" aria-label="cards: all active chats"><span id="cgl">▦</span> <span id="ctx">cards</span></button><button class="kb" id="vnow" tabindex="-1" aria-label="now: running and just-finished chats"><span class="nd" aria-hidden="true"></span>now<span class="nc" id="nowc"></span></button><button class="kb hidden" id="vag" tabindex="-1" aria-label="agents: none running"><span class="nd" aria-hidden="true"></span>agents<span class="nc" id="agc"></span></button><button class="kb" id="split" tabindex="-1" aria-label="split view">◫ split</button>
+    </span>
+    <button class="kb need hidden" id="needs" tabindex="-1"><span class="dot"></span><span id="ntx"></span></button>
+  </span>
+  <span class="btoast" id="btoast" role="status" aria-live="polite"></span>
+</div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script src="fx.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const BAR=$('bar'), TOAST=$('btoast'), FX=window.SW1FX||null;
+const LAST_MS=30000;
+let lastKey=null, lastUntil=0, lastTimer=0, toastAt=null, toastTimer=0, jumpingAt=null, nyKey='';
+if(FX) FX.attach({canvas:$('fx'),area:'bar',yOffset:0});
+SW1THEME.onChange(t=>{ if(FX) FX.setTheme(t); nyKey=''; if(SNAP) render(SNAP); });
+
+function render(s){
+  if(FX) FX.setReduce(!!s.reduceMotion);
+  /* search field: "<q> · hit n of of" for 30 s after a search jump, else the hint */
+  const L=s.searchLast, key=L?L.q+'|'+L.n+'|'+L.of+'|'+L.at:null;
+  if(key!==lastKey){ lastKey=key; clearTimeout(lastTimer);
+    const left=L&&L.at!=null?LAST_MS-Math.max(0,(s.now||Date.now())-L.at):0;
+    lastUntil=left>0?Date.now()+left:0; if(left>0) lastTimer=setTimeout(()=>{ if(SNAP) render(SNAP); },left+20); }
+  const showLast=!!L&&Date.now()<lastUntil, stx=$('stx');
+  if(showLast){ setHTML(stx,'<span class="last"></span> · hit '+esc(L.n)+' of '+esc(L.of)); setText(stx.querySelector('.last'),L.q);
+    $('srch').setAttribute('aria-label','search open windows, last search '+L.q+', hit '+L.n+' of '+L.of); }
+  else { setHTML(stx,'search open windows<span class="x"> · closed chats · tab to switch</span>'); $('srch').setAttribute('aria-label','search open windows and closed chats'); }
+  const hk=String(s.hotkey||'⌥ Space').split(/\s+/).filter(Boolean);
+  setHTML($('kq'),hk.map(k=>'<span class="kbd">'+esc(k.toLowerCase()==='space'?'space':k)+'</span>').join(''));
+  /* which view is on: cards / agents (Cards with the agents filter) / split / else the plain window */
+  const open=s.open||null, cf=s.cardsFilter||null, split=!!s.split;
+  const onAgents=open==='cards'&&cf==='agents'&&feats(s).agents, onNow=open==='cards'&&cf==='now', onCards=open==='cards'&&!onNow&&!onAgents;   /* 0.7.11: Agents = its own tab */
+  $('srch').classList.toggle('on',open==='search'); $('cards').classList.toggle('on',onCards); $('vnow').classList.toggle('on',onNow); $('vag').classList.toggle('on',onAgents);
+  const nowN=(s.entries||[]).filter(e=>(e.st==='ask'||e.st==='busy'||e.st==='done'||((e.dn!=null?e.dn:e.a)!=null&&(e.dn!=null?e.dn:e.a)<=30))).length;
+  setText($('nowc'),nowN?String(nowN):''); $('vnow').classList.toggle('live',(s.entries||[]).some(e=>e.st==='busy'));
+  $('split').classList.toggle('on',split&&!open);
+  /* 0.7.3: one button, play/pause style. Cards showing → it says "window" (back to the last chat window); else "cards" */
+  setText($('cgl'),onCards?'▭':'▦'); setText($('ctx'),onCards?'window':'cards'); $('cards').classList.toggle('flip',onCards);
+  $('cards').setAttribute('aria-label',onCards?'back to the window':'cards: all open chats');
+  for(const [id,on] of [['vnow',onNow],['vag',onAgents],['cards',onCards],['split',split&&!open]]) $(id).setAttribute('aria-pressed',on?'true':'false');
+  /* N need(s) you = windows asking (st ask); hidden at 0 */
+  const n=(s.entries||[]).filter(isNeed).length, NB=$('needs');
+  NB.classList.toggle('hidden',!n); const t=n+(n===1?' needs you':' need you'); setText($('ntx'),t); NB.setAttribute('aria-label',t+': show them as cards');
+  const th=SW1THEME.current, ny=th&&th.motion&&th.motion.needsYou||{style:'blink',speed:1.1}, k=(n?1:0)+'|'+ny.style+'|'+ny.speed+'|'+(!!s.reduceMotion);
+  if(k!==nyKey){ nyKey=k; NB.dataset.ny=n&&!s.reduceMotion&&!(FX&&FX.needsYou)?String(ny.style||'blink'):'';   /* fx.js owns the motion when loaded; CSS is the fallback */ NB.style.setProperty('--ny-speed',String(Math.max(.2,Math.min(4,Number(ny.speed)||1))));
+    if(FX&&FX.needsYou) FX.needsYou(n&&!s.reduceMotion?NB:null,ny.style,ny.speed); }
+  /* agents tab only with the agents extra (config.json); off = no tab at all */
+  const ag=feats(s).agents; $('vag').classList.toggle('hidden',!ag); if(ag) renderTeam(s);
+  renderToast(s);
+}
+/* 0.7.11: small agents tab (agents extra only). Dot lights + count when ANY agent job runs (job files + agent chats). Hover = who, on what. */
+const AGN=x=>{ x=String(x||'').trim(); return x?x[0].toUpperCase()+x.slice(1):x; };
+function renderTeam(s){
+  const jobs=(Array.isArray(s.team)?s.team:[]).filter(j=>j&&j.st==='busy'&&j.agent).map(j=>({agent:j.agent,about:j.about||'',n:j.n,of:j.of}));
+  const chats=(s.entries||[]).filter(e=>typeof e.agent==='string'&&e.agent.trim()&&(e.st==='busy'||e.st==='ask')).map(e=>({agent:e.agent.trim(),about:(typeof e.about==='string'&&e.about.trim())?e.about.trim():e.title}));
+  const all=jobs.concat(chats), B=$('vag');
+  B.classList.toggle('live',all.length>0); setText($('agc'),all.length?String(all.length):'');
+  const t=all.length?all.map(a=>AGN(a.agent)+': '+(a.about||'a job')+(a.n&&a.of?' ('+a.n+'/'+a.of+')':'')).join('\n'):'No agents running';
+  B.title=t; B.setAttribute('aria-label','agents: '+(all.length?all.length+' running. '+t.replace(/\n/g,'. '):'none running')); }
+/* toast at the right end of the bar: "jumping" (< 2 s old) wins, else the toast text for ~2.5 s after each new `at` */
+function renderToast(s){
+  const j=s.jumping, jAge=j&&j.at!=null?(s.now||Date.now())-j.at:1e9;
+  if(j&&jAge<2000&&j.at!==jumpingAt){ TOAST.textContent=j.desktop===0?'→ full-screen Space':'→ Desktop '+j.desktop; TOAST.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>TOAST.classList.remove('show'),Math.max(300,2000-jAge)); jumpingAt=j.at; return; }
+  const t=s.toast;
+  if(t&&t.text&&t.at!==toastAt){ toastAt=t.at; TOAST.textContent=t.text; TOAST.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>TOAST.classList.remove('show'),2500); }
+  else if(!t&&!(j&&jAge<2000)&&jumpingAt!=null){ jumpingAt=null; TOAST.classList.remove('show'); } }
+
+$('logo').addEventListener('click',()=>post({a:'sw1',x:Math.round($('logo').getBoundingClientRect().left)}));
+$('srch').addEventListener('click',()=>post({a:'openSearch'}));
+$('cards').addEventListener('click',()=>post(SNAP&&SNAP.open==='cards'&&!(SNAP.cardsFilter==='now'||SNAP.cardsFilter==='agents')?{a:'window'}:{a:'cards',filter:'all'}));
+$('vag').addEventListener('click',()=>post(SNAP&&SNAP.open==='cards'&&SNAP.cardsFilter==='agents'?{a:'window'}:{a:'cards',filter:'agents'}));   /* 0.7.11: again = back */
+$('newc').addEventListener('click',()=>post({a:'newChat'}));
+$('vnow').addEventListener('click',()=>post(SNAP&&SNAP.open==='cards'&&SNAP.cardsFilter==='now'?{a:'window'}:{a:'cards',filter:'now'}));   /* again = back to the window */
+
+$('needs').addEventListener('click',()=>post({a:'cards',filter:'needs'}));
+$('split').addEventListener('click',()=>post({a:'split'}));
+
+BAR.addEventListener('contextmenu',ev=>ev.preventDefault());
+/* native pointer feed: WebKit sends no hover to a background app, so Swift calls sw1Ptr(x,y) / sw1Ptr(null). */
+window.sw1Ptr=function(x,y){ const t=x==null?null:document.elementFromPoint(x,y), b=t&&t.closest?t.closest('.kb'):null;
+  BAR.querySelectorAll('.kb.fh').forEach(e=>{ if(e!==b) e.classList.remove('fh'); }); if(b&&BAR.contains(b)) b.classList.add('fh'); };
+sw1Page(render,{ theme(T){ SW1THEME.apply(T); }, visible(on){ if(FX) FX.setVisible(!!on); } });
+</script>
+</body>
+</html>

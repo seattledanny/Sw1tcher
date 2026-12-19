@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher cards</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="skin-map.css">
+</head>
+<body data-panel="cards" data-theme="gruvbox">
+<!-- V15 Cards (BUILD-NOTE-V15 §5, BRIDGE "V15 FINAL"): open Claude chats only, fills the work area under the title bar. -->
+<div class="cv" id="cv">
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="chd"><h2 id="hd"></h2>
+    <div class="fl" id="fst" role="group" aria-label="status filter"></div>
+    <div class="fl" id="fmac" role="group" aria-label="Mac filter"></div>
+    <label class="fq"><span aria-hidden="true">⌕</span><input id="fq" type="text" placeholder="filter…" spellcheck="false" autocomplete="off" aria-label="filter chats by name, about or tag"><button id="fqx" class="hidden" tabindex="-1" aria-label="clear filter">✕</button></label>
+    <div class="fl fso" id="fso" role="group" aria-label="sort"></div>
+    <span class="r">click = jump · double-click name = rename</span></div>
+  <div class="gwrap"><div class="grid" id="grid" role="list"></div><div class="agdock hidden" id="agdock"></div></div>
+</div>
+<div class="ipkpop hidden" id="pop"></div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script src="fx.js"></script>
+<script src="emoji-data.js"></script>
+<script src="stickers/stickers.js"></script>
+<script src="iconpick.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GRID=$('grid');
+/* 0.7.9d: the bar's background (skin color + its shader / rain) runs behind the cards too */
+const FX=window.SW1FX||null;
+/* cards = one tall panel: whatever the skin shows on the bar or title (shader, rain) fills the whole view here */
+function fxTheme(t){ const c=JSON.parse(JSON.stringify(t)); if(c.shader){ c.shader.area='bar+title'; if(c.shader.rain) c.shader.rain.area='bar+title'; } return c; }
+function fxAttach(t){ if(!FX) return; FX.attach({canvas:$('fx'),area:'bar',yOffset:0,spaceH:innerHeight}); if(t) FX.setTheme(fxTheme(t)); }
+fxAttach(null);
+SW1THEME.onChange(t=>fxAttach(t));
+addEventListener('resize',()=>fxAttach(null));
+document.addEventListener('visibilitychange',()=>{ if(FX) FX.setVisible(!document.hidden); });
+let filter='all', macF='both', q='', tokReplay=false;
+/* 0.7.8: filter box + sort. Sort is remembered between opens; the filter box starts empty. */
+const SORTS=[['recent','Recent'],['status','Status'],['full','Fullest'],['name','Name']];
+/* 0.7.9c: Recent is the default (new key, so an old saved 'Status' doesn't stick) */
+const SORT_KEY='sw1.cards.sort2';
+let sortK=(()=>{ try{ const v=localStorage.getItem(SORT_KEY); return SORTS.some(x=>x[0]===v)?v:'recent'; }catch(_){ return 'recent'; } })();
+const nameOf=e=>String(e.title||e.auto||'').toLowerCase();
+const hay=e=>[e.title,e.auto,e.about,feats().agents?e.agent:null,feats().remote?macName(e):null,...(Array.isArray(e.kw)?e.kw:[])].filter(x=>typeof x==='string').join(' ').toLowerCase();
+const matchQ=e=>{ const t=q.trim().toLowerCase(); if(!t) return true; const h=hay(e); return t.split(/\s+/).every(w=>h.includes(w)); };
+function sortL(L){ if(sortK==='status') return L; const a=L.slice(), act=e=>e.st==='busy'?0:e.dn!=null?e.dn:1e9;   /* Recent = last finished */
+  if(sortK==='recent') a.sort((x,y)=>act(x)-act(y));
+  else if(sortK==='full') a.sort((x,y)=>(ctxPct(y)||0)-(ctxPct(x)||0)||act(x)-act(y));
+  else if(sortK==='name') a.sort((x,y)=>nameOf(x).localeCompare(nameOf(y)));
+  return a; }
+/* 0.7.2: Open = every open chat · Now = running or finished in the last 30 min (agent jobs too), newest first */
+let mode='open';   /* 0.7.3: set by the bar's Now / Cards buttons (arg.filter 'now'), no toggle in the page */
+const NOW_MIN=30;   /* the board link posts {a:'openBoard'}; the app opens the boardUrl from config.json */
+const doneMin=e=>e.dn!=null?e.dn:e.a!=null?e.a:null;
+const isNow=e=>e.st==='ask'||e.st==='busy'||e.st==='done'||(doneMin(e)!=null&&doneMin(e)<=NOW_MIN);
+const kwStr=e=>{ const k=Array.isArray(e.kw)?e.kw.filter(x=>typeof x==='string'&&x.trim()).slice(0,2):[]; return k.length?'<span class="ckw">'+k.map(x=>'<span>'+esc(x.trim().slice(0,32))+'</span>').join('')+'</span>':''; };
+const aboutStr=e=>typeof e.about==='string'&&e.about.trim()?'<div class="cab">'+esc(e.about.replace(/\s+/g,' ').trim())+'</div>':'';
+const RANK={ask:0,busy:1,done:2};
+/* 0.7.9: color by last time touched (minutes since the chat last did anything) */
+const AGES=[[10,'a0','just now'],[60,'a1','this hour'],[360,'a2','today'],[1440,'a3','last day'],[1e12,'a4','older']];
+/* 0.7.9b: age = when it last FINISHED a task (dn), not any activity. Working now = green. No finish known = no color. */
+const ageOf=e=>{ const m=e.st==='busy'?0:e.dn!=null?e.dn:null; if(m==null) return null; return AGES.find(x=>m<=x[0]); };
+const stOf=e=>e.st==='ask'?'needs':e.st==='busy'?'working':'done';
+
+/* 0.5.2: while a name is being edited or the picker is up, the grid is frozen (live updates would wipe the input) */
+let editId=null, pickId=null, pk=null, nameTimer=0;
+function render(s,opened){
+  if(FX) FX.setReduce(!!s.reduceMotion);
+  if(opened){ stopEdit(false); closePick(); }
+  if(editId||pickId){ if(!BYID.get(editId||pickId)){ stopEdit(false); closePick(); } else return; }
+  const F=feats(s);
+  const want=a0=>a0&&a0.filter==='agents'&&F.agents?'agents':a0&&a0.filter==='now'?'now':'open';
+  if(opened||(s.arg&&want(s.arg)!==mode)){ const a=s.arg||{}; mode=want(a); filter=['all','needs','working','done'].includes(a.filter)?a.filter:'all'; macF=['both','local','remote'].includes(a.mac)?a.mac:'both'; if(opened){ q=''; $('fq').value=''; tokReplay=true; } GRID.parentNode.scrollTop=0; }
+  const pos=new Map((s.order||[]).map((id,i)=>[id,i]));
+  if(!F.remote) macF='both';
+  if(!F.agents&&mode==='agents') mode='open';
+  const chats=(s.entries||[]).filter(e=>e.chat&&(macF==='both'||(macF==='remote')===isRemote(e)))
+    .sort((a,b)=>((RANK[a.st]??3)-(RANK[b.st]??3))||((pos.get(a.id)??1e9)-(pos.get(b.id)??1e9)));
+  const c={needs:0,working:0,done:0,agents:0}; chats.forEach(e=>{ c[stOf(e)]++; if(e.agent) c.agents++; });
+  const nowL=chats.filter(isNow).sort((a,b)=>{ const r=x=>x.st==='ask'?0:x.st==='busy'?1:2; return (r(a)-r(b))||((doneMin(a)??1e9)-(doneMin(b)??1e9)); });
+  const isAg=e=>F.agents&&typeof e.agent==='string'&&e.agent.trim()!=='';
+  /* 0.7.11: agents live in their own view (bar tab "agents", agents extra only), never in Open / Now */
+  const agL=[], nowC=nowL.filter(e=>!isAg(e));
+  document.body.classList.toggle('agmode',mode==='agents');
+  if(mode==='agents'){ renderAgents(s,opened); return; }
+  const list=sortL((mode==='now'?nowC:filter==='all'?chats:chats.filter(e=>stOf(e)===filter)).filter(matchQ));
+  $('fqx').classList.toggle('hidden',!q);
+  setText($('hd'),mode==='now'?'Now · '+nowC.length+' chat'+(nowC.length===1?'':'s')+(n=>n?' + '+n+' agent'+(n===1?'':'s')+' working':'')(agL.filter(e=>e.st==='busy'||e.st==='ask').length)+' · last '+NOW_MIN+' min':'Open chats · '+chats.length);
+  $('fst').classList.toggle('hidden',mode==='now');
+  setHTML($('fst'),[['all','All'],['needs','Needs you '+c.needs],['working','Working '+c.working],['done','Done '+c.done]]
+    .map(([k,t])=>'<button tabindex="-1" data-f="'+k+'" class="'+(k===filter?'on':'')+'" aria-pressed="'+(k===filter)+'">'+t+'</button>').join(''));
+  $('fmac').classList.toggle('hidden',!F.remote);   /* Mac filter only with the remote extra */
+  setHTML($('fmac'),!F.remote?'':[['both','this Mac + '+F.remoteName],['local','this Mac'],['remote',F.remoteName]]
+    .map(([k,t])=>'<button tabindex="-1" data-m="'+k+'" class="'+(k===macF?'on':'')+'" aria-pressed="'+(k===macF)+'">'+esc(t)+'</button>').join(''));
+  setHTML($('fso'),'<span class="fsl">sort</span>'+SORTS.map(([k,t])=>'<button tabindex="-1" data-so="'+k+'" class="'+(k===sortK?'on':'')+'" aria-pressed="'+(k===sortK)+'">'+t+'</button>').join(''));
+  /* 0.7.3 card redesign: a calm panel in the title bar's language. Name big, status + who, tags,
+     what it's FOR (2 lines), machine + when it last finished, context meter full width. No heat-tinted header. */
+  let h=list.map(e=>{ const p=statusPill(e), L=(s.lines&&Array.isArray(s.lines[e.id])?s.lines[e.id]:[]).filter(x=>String(x).trim()).slice(-1), w=wrapOf(e), nud=isNudge(e), cmp=ctxCmp(e), pct=ctxPct(e);
+    const k=e.st==='ask'?'ask':e.st==='busy'?'busy':e.st==='done'?'done':'idle';
+    const ag=isAg(e)?e.agent.trim():'';
+    const who=ag?'<span class="cwho">'+esc(ag[0].toUpperCase()+ag.slice(1))+' · agent</span>':'';
+    const dm=doneMin(e), when=k==='busy'?'working now':dm!=null?'finished '+fmt(dm):e.f!=null?'looked '+fmt(e.f):'';
+    const tk=ctxTok(e), ms=meterStr(e);
+    const fb='<div class="cfb tkbox"><span class="lbl">'+(tk?'<b class="tkn" data-tk="'+esc(e.id)+'" data-tok="'+tk+'">'+fmtTok(tk)+'</b> tokens':'context')+(cmp?' · compacted ×'+cmp:'')+'</span><span class="pc">'+(pct!=null?pct+'%':'—')+'</span>'+ms+'</div>';
+    const foot=w?wrapStrip(w,'cst'):'';
+    const ag2=ageOf(e);
+    return '<div class="cd v2 k-'+k+(ag2?' '+ag2[1]:'')+(nud?' nudge':'')+(w?' wrapping':'')+'" role="listitem" data-id="'+esc(e.id)+'" aria-label="'+esc(e.title+', '+p.said+(ag?', '+ag+' agent':'')+(F.remote?', '+macName(e):'')+', '+when+', '+ctxSaid(e)+(w?', '+wrapText(w):nud?', fresh start suggested':''))+'">'+
+      '<div class="ct">'+icoSpot(e)+'<div class="cn"><b class="nmx" title="double-click to rename">'+esc(e.title)+'</b>'+
+        '<div class="cm">'+pillStr(e,1)+who+noTmuxTag(e)+'</div></div>'+
+        (ag&&F.board?'<a class="board" data-board="1" title="open the board" aria-label="open the board">↗</a>':'')+closeBtn(e)+'</div>'+
+      '<div class="cfacts">'+kwStr(e)+(m=>m?'<span class="mdl m-'+m.brand+'">'+esc(m.text)+'</span>':'')(modelOf(e))+macTag(e,s)+(when?'<span class="cwhen'+(ag2?' cage':'')+'"'+(ag2?' title="last touched: '+ag2[2]+'"':'')+'>'+(ag2?'<i class="adot" aria-hidden="true"></i>':'')+esc(when)+'</span>':'')+offMark(e)+'</div>'+
+      (aboutStr(e)||'<div class="cab none">'+(k==='busy'?'working…':'no summary yet')+'</div>')+
+      ((k==='busy'||k==='ask')&&L.length?'<div class="cline">'+esc(L[0])+'</div>':'')+
+      fb+foot+'</div>'; }).join('');
+  $('agdock').classList.add('hidden');
+  if(!list.length) h='<div class="cempty">'+(q.trim()?'No chats match “'+esc(q.trim())+'”.':mode==='now'?'No chats running or finished in the last '+NOW_MIN+' min.':filter==='needs'?'Nothing needs you right now.':filter==='working'?'No chat is working right now.':filter==='done'?'No finished chats.':filter==='agents'?'No agent jobs running.':'No open Claude chats.')+'</div>';
+  if(Date.now()<fxUntil){ fxPend=true; return; }   /* 0.7.9e: hold the grid still while the entrance plays */
+  setHTML(GRID,h);
+  /* 0.7.9e: a status change flashes that card's edge once  */
+  { const now=new Map(list.map(e=>[e.id,e.st])); if(LAST_ST.size&&!opened) GRID.querySelectorAll('.cd[data-id]').forEach(c=>{ const id=c.dataset.id, was=LAST_ST.get(id);
+      if(was!=null&&was!==now.get(id)&&!SNAP.reduceMotion){ c.classList.add('glitch'); setTimeout(()=>c.classList.remove('glitch'),900); } }); LAST_ST=now; }
+  if(opened&&!s.reduceMotion) playEntrance();
+  if(tokReplay){ tokReplay=false; GRID.querySelectorAll('[data-tok]').forEach((el,i)=>{ const to=Number(el.dataset.tok)||0; TOK_SEEN.set(el.dataset.tk||'',Math.round(to*.8)); el._tokTo=null; el.dataset.td=String(Math.min(i,12)*60); }); }
+  tokAnim(GRID);
+   }
+/* 0.7.11: Agents view (agents extra only). Only RUNNING agents: one card each, with the job, its steps, run time and a
+   rough time left (time so far ÷ steps done × steps left). Jobs come from s.team; agent chats in windows too. */
+const AG_CAP=x=>{ x=String(x||'').trim(); return x?x[0].toUpperCase()+x.slice(1):x; };
+const durS=m=>m<1?'under a minute':m<60?Math.round(m)+' min':Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' min';
+function etaOf(j,now){ const S=j.steps||[], of=S.length; if(!of||!j.start) return null;
+  const done=S.filter(x=>x.s==='done').length||Math.max(0,(j.n||1)-1);
+  if(done<1) return {txt:'time left shows after step 1',m:null};
+  const el=(now-j.start)/60000, per=el/(done+.5), left=Math.max(0,per*(of-done-.5));
+  return {txt:left<1.5?'almost done':'about '+durS(left)+' left',m:left}; }
+/* 0.7.15: the clones (sub-agents) a job has running right now: what each one is on + how long so far */
+function clonesOf(j,now){ const C=Array.isArray(j.clones)?j.clones:[]; if(!C.length) return '';
+  const nm=c=>{ let t=String(c.name||'').replace(/^clone\s+[A-Za-z0-9]{1,4}\s*[:\-–]\s*/i,'').trim()||'clone'; const ty=String(c.type||'').trim();
+    return ty&&ty!==j.agent&&!t.toLowerCase().includes(ty.toLowerCase())?AG_CAP(ty)+': '+t:t; };
+  return '<div class="agcl"><div class="agclh">'+C.length+' clone'+(C.length===1?'':'s')+' working</div><ul>'+C.map(c=>'<li><i aria-hidden="true">▸</i><span class="n">'+esc(nm(c))+'</span>'+
+    (c.start?'<span class="t">'+esc(durS(Math.max(0,(now-c.start)/60000)))+'</span>':'')+'</li>').join('')+'</ul></div>'; }
+function renderAgents(s,opened){
+  const now=s.now||Date.now(), ppl=new Map((Array.isArray(s.people)?s.people:[]).map(p=>[p.id,p]));
+  const jobs=(Array.isArray(s.team)?s.team:[]).filter(j=>j&&j.st==='busy'&&j.agent).map(j=>({...j,kind:'job'}));
+  const chats=(s.entries||[]).filter(e=>e.chat&&typeof e.agent==='string'&&e.agent.trim()&&(e.st==='busy'||e.st==='ask')).map(e=>({kind:'chat',id:e.id,agent:e.agent.trim(),st:e.st,
+    about:(typeof e.about==='string'&&e.about.trim())?e.about.trim():e.title,machine:e.machine,steps:[],start:null,clones:[]}));
+  const L=jobs.concat(chats);
+  setText($('hd'),'Agents · '+(L.length?L.length+' running':'none running'));
+  const h=L.map(j=>{ const p=ppl.get(j.agent)||{}, nm=p.name||AG_CAP(j.agent), ask=j.st==='ask';
+    const el=j.start?(now-j.start)/60000:null, eta=j.kind==='job'?etaOf(j,now):null, S=j.steps||[];
+    const prog=S.length?S.filter(x=>x.s==='done').length:0;
+    const steps=S.length?'<ol class="agsteps">'+S.map(x=>'<li class="s-'+(x.s==='done'?'done':x.s==='now'?'now':'next')+'"><i aria-hidden="true">'+(x.s==='done'?'✓':x.s==='now'?'▸':'○')+'</i>'+esc(x.t)+'</li>').join('')+'</ol>'
+      :'<div class="cab none">'+(j.kind==='chat'?'working in a chat window':'no step list yet')+'</div>';
+    const bar=S.length?'<div class="agprog" aria-hidden="true"><b style="width:'+Math.round((prog+(S.some(x=>x.s==='now')?.5:0))/S.length*100)+'%"></b></div>':'';
+    return '<div class="cd v2 agj k-'+(ask?'ask':'busy')+'" role="listitem"'+(j.kind==='chat'?' data-id="'+esc(j.id)+'"':'')+' aria-label="'+esc(nm+', '+(ask?'needs you':'working')+': '+(j.about||'')+(j.n&&j.of?', step '+j.n+' of '+j.of:'')+(el!=null?', running '+durS(el):'')+(eta?', '+eta.txt:''))+'">'+
+      '<div class="ct"><div class="cn"><b class="nmx">'+esc(nm)+'</b><div class="agproj">'+esc(j.about||'agent job')+'</div><div class="cm"><span class="tpill '+(ask?'ask':'busy')+' sm">'+(ask?'needs you':'working')+'</span>'+(p.role?'<span class="cwho">'+esc(p.role)+'</span>':'')+macTag(j.machine,s)+'</div></div></div>'+
+      steps+bar+clonesOf(j,now)+
+      '<div class="agfoot">'+(el!=null?'<span>running '+esc(durS(el))+'</span>':'')+(j.n&&j.of?'<span>step '+esc(String(Number(j.n)||0))+' of '+esc(String(Number(j.of)||0))+'</span>':'')+(eta?'<span class="ageta">'+esc(eta.txt)+'</span>':'')+'</div></div>'; }).join('');
+  if(Date.now()<fxUntil){ fxPend=true; return; }
+  setHTML(GRID,h||'<div class="cempty">No agents running.</div>');
+  if(opened&&!s.reduceMotion&&L.length) playEntrance(); }
+$('agdock').addEventListener('click',ev=>{ if(ev.target.closest('[data-board]')){ if(feats().board) post({a:'openBoard'}); return; } const r=ev.target.closest('[data-agid]'); if(r) post({a:'jump',id:r.dataset.agid}); });
+/* ---------- 0.7.9e: glass-card look. Entrance effect each time Cards opens (a different one each
+   time, ~1.2 s, ends crisp, never loops): decode (names + about scramble in), rain (cards drop in), sweep (a glyph band
+   crosses and cards wipe in), glitch (RGB split on names). */
+let fxUntil=0, fxPend=false, fxLast='', LAST_ST=new Map();
+const GLY='ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789<>/\\=+*#';
+const rg=()=>GLY[(Math.random()*GLY.length)|0];
+function decodeIn(el,ms,delay){ if(!el) return; const word=el.textContent, ch=Array.from(word), n=ch.length; if(!n) return;
+  const a=document.createTextNode(''), b=document.createElement('span'); b.className='scr';
+  const scr=k=>ch.slice(k).map(c=>c===' '?' ':rg()).join(''); b.textContent=scr(0); el.textContent=''; el.append(a,b);
+  const t0=Date.now()+(delay||0), done=()=>{ clearInterval(iv); if(b.isConnected) el.textContent=word; };
+  const iv=setInterval(()=>{ if(!b.isConnected) return done(); const p=(Date.now()-t0)/ms; if(p>=1) return done();
+    if(p>=0){ const k=Math.floor(p*n); a.data=ch.slice(0,k).join(''); b.textContent=scr(k); } },45);
+  setTimeout(done,(delay||0)+ms+400); }
+function playEntrance(){ const opts=['decode','rain','sweep','glitch'].filter(x=>x!==fxLast), name=opts[(Math.random()*opts.length)|0]; fxLast=name;
+  const B=document.body, L=[...GRID.querySelectorAll('.cd')];
+  L.forEach((el,i)=>el.style.setProperty('--fd',(name==='rain'?Math.min(i*.07,.6):0)+'s'));
+  if(name==='decode') L.forEach((el,i)=>{ decodeIn(el.querySelector('.nmx'),520,60*i); decodeIn(el.querySelector('.cab'),700,60*i+120); });
+  if(name==='sweep'){ const vw=innerWidth||1; L.forEach(el=>{ const r=el.getBoundingClientRect(); el.style.setProperty('--fd',Math.max(0,(r.left+120)/(vw+240)*1.05-.1).toFixed(3)+'s'); });
+    const band=document.createElement('div'); band.className='sweepband'; band.setAttribute('aria-hidden','true');
+    band.textContent=Array.from({length:70},()=>Array.from({length:6},rg).join(' ')).join('\n'); document.body.appendChild(band); setTimeout(()=>band.remove(),1150); }
+  B.classList.remove('fx-'+name); void B.offsetWidth; B.classList.add('fx-'+name); fxUntil=Date.now()+1250;
+  setTimeout(()=>{ B.classList.remove('fx-decode','fx-rain','fx-sweep','fx-glitch'); fxUntil=0; if(fxPend){ fxPend=false; rerender(); } },1300); }
+function rerender(){ if(SNAP) render(SNAP,false); }
+$('fst').addEventListener('click',ev=>{ const b=ev.target.closest('[data-f]'); if(b){ filter=b.dataset.f; rerender(); } });
+$('fmac').addEventListener('click',ev=>{ const b=ev.target.closest('[data-m]'); if(b){ macF=b.dataset.m; rerender(); } });
+$('fso').addEventListener('click',ev=>{ const b=ev.target.closest('[data-so]'); if(b){ sortK=b.dataset.so; try{ localStorage.setItem(SORT_KEY,sortK); }catch(_){} rerender(); } });
+$('fq').addEventListener('input',()=>{ q=$('fq').value; rerender(); });
+$('fq').addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.isComposing||ev.keyCode===229) return;
+  if(ev.key==='Escape'){ ev.preventDefault(); if($('fq').value){ $('fq').value=''; q=''; rerender(); } else { $('fq').blur(); post({a:'dismiss'}); } }
+  else if(ev.key==='Enter'){ ev.preventDefault(); const c=GRID.querySelector('.cd:not(.agcard)'); if(c) post({a:'jump',id:c.dataset.id}); } });
+$('fqx').addEventListener('click',ev=>{ ev.preventDefault(); $('fq').value=''; q=''; rerender(); $('fq').focus(); });
+/* typing anywhere in the view starts the filter (not while renaming or picking an icon) */
+document.addEventListener('keydown',ev=>{ if(editId||pickId||ev.metaKey||ev.ctrlKey||ev.altKey||document.activeElement===$('fq')) return;
+  if(ev.key.length===1&&ev.key.trim()){ $('fq').focus(); } },true);
+GRID.addEventListener('click',ev=>{ const c=ev.target.closest('.cd');
+  { const r=ev.target.closest('[data-agid]'); if(r){ ev.stopPropagation(); post({a:'jump',id:r.dataset.agid}); return; } if(c&&c.classList.contains('agcard')) return; }
+  /* 0.6.0: ✕ = closeChat (Swift: 1st = wrap up, again while wrapping = close now), Fresh start = fresh. Never also a jump. No confirm dialog; double-clicks are dropped (postAct). */
+  const b=ev.target.closest('[data-act]'); if(b&&c){ ev.stopPropagation(); clearTimeout(nameTimer); if(editId) stopEdit(false); if(pickId) closePick(); postAct(b.dataset.act,b.dataset.id); return; }
+  if(ev.target.closest('[data-board]')){ ev.stopPropagation(); if(feats().board) post({a:'openBoard'}); return; }   /* 0.7.2 */
+  if(!c||editId) return;
+  if(ev.target.closest('.icospot')){ ev.stopPropagation(); openPick(c.dataset.id); return; }
+  if(pickId) { closePick(); return; }
+  if(ev.target.closest('.nmx')){ clearTimeout(nameTimer); if(ev.detail>1) return; nameTimer=setTimeout(()=>post({a:'jump',id:c.dataset.id}),260); return; }   /* a double-click on the name renames instead */
+  post({a:'jump',id:c.dataset.id}); });
+GRID.addEventListener('dblclick',ev=>{ const n=ev.target.closest('.nmx'), c=ev.target.closest('.cd'); if(!n||!c) return; ev.preventDefault(); clearTimeout(nameTimer); startEdit(c.dataset.id,n); });
+function startEdit(id,n){ closePick(); const e=BYID.get(id); if(!e) return; editId=id;
+  const inp=document.createElement('input'); inp.className='cin'; inp.maxLength=80; inp.spellcheck=false; inp.value=e.title; inp.placeholder=e.auto||'automatic name';
+  inp.setAttribute('aria-label','new name, empty for the automatic name'); n.replaceWith(inp);
+  const hint=document.createElement('div'); hint.className='rnhint chint'; hint.innerHTML='<span class="kc">↵</span> save · <span class="kc">esc</span> cancel · empty = automatic'; (inp.closest('.cn')||inp.closest('.row')).appendChild(hint);
+  inp.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.isComposing||ev.keyCode===229) return;
+    if(ev.key==='Enter'){ ev.preventDefault(); stopEdit(true,inp.value.trim()); } else if(ev.key==='Escape'){ ev.preventDefault(); stopEdit(false); } });
+  inp.addEventListener('blur',()=>setTimeout(()=>{ if(editId===id) stopEdit(false); },120));
+  inp.addEventListener('click',ev=>ev.stopPropagation()); inp.addEventListener('dblclick',ev=>ev.stopPropagation());
+  setTimeout(()=>{ inp.focus(); inp.select(); },10); }
+function stopEdit(save,v){ if(!editId) return; const id=editId; editId=null; if(save) post({a:'rename',id,value:v||''}); GRID._h=null; rerender(); }
+function openPick(id){ stopEdit(false); closePick(); const e=BYID.get(id); if(!e) return;
+  const spot=[...GRID.querySelectorAll('.icospot')].find(b=>b.dataset.ico===id); if(!spot) return; pickId=id;   /* found AFTER closePick re-drew the grid */
+  const P=$('pop'); P.classList.remove('hidden');
+  pk=iconPicker(P,{value:e.icon,onPick:v=>{ post({a:'icon',id,value:v}); closePick(); },onClose:closePick});
+  const r=spot.getBoundingClientRect(), w=P.offsetWidth, h=P.offsetHeight;
+  P.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px'; P.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-6-h):r.bottom+6)+'px';
+  setTimeout(()=>pk&&pk.focus(),10); }
+function closePick(){ if(!pickId&&!pk) return; pickId=null; if(pk){ pk.destroy(); pk=null; } $('pop').classList.add('hidden'); GRID._h=null; rerender(); }
+document.addEventListener('mousedown',ev=>{ if(pickId&&!ev.target.closest('#pop')&&!ev.target.closest('.icospot')) closePick(); });
+GRID.addEventListener('contextmenu',ev=>{ ev.preventDefault(); const c=ev.target.closest('.cd:not(.agcard)'); if(c) post({a:'card',id:c.dataset.id,x:Math.round(ev.clientX),y:Math.round(ev.clientY)}); });
+document.addEventListener('contextmenu',ev=>ev.preventDefault());
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ ev.preventDefault(); if(pickId){ closePick(); return; } if(editId){ stopEdit(false); return; } post({a:'dismiss'}); } });
+sw1Page(render);
+</script>
+</body>
+</html>

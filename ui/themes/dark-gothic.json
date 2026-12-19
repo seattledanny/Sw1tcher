@@ -1,0 +1,156 @@
+{
+  "$schema": "sw1tcher-theme/1",
+  "id": "dark-gothic",
+  "name": "Dark Gothic",
+  "group": "2027 trends",
+  "mode": "dark",
+  "trend": "Dark & gothic",
+  "default": false,
+  "inspiredBy": "Kittl 2027 'dark and gothic'",
+  "blurb": "Candle-dark, blood red, spaced serif caps.",
+  "colors": {
+    "bar": "#0b0909",
+    "accent": "#a3241f",
+    "titleFill": "#1c1414",
+    "text": "#e9e2d6",
+    "titleText": "#e9e2d6",
+    "alert": "#e0402f",
+    "alertFill": "#7a120a",
+    "onAlert": "#ffffff",
+    "ground": "#070606",
+    "meter": "#b89b6a",
+    "status": "#b89b6a"
+  },
+  "shape": {
+    "layout": "roomy",
+    "barH": 44,
+    "titleH": 148,
+    "iconSize": 56,
+    "nameSize": 32,
+    "radius": {
+      "chip": 0,
+      "search": 2,
+      "tabs": 2,
+      "button": 2,
+      "icon": 2,
+      "window": 14
+    },
+    "searchSolid": 26,
+    "buttonFill": 100,
+    "buttonBorder": 1,
+    "accentRule": 0,
+    "titleRule": 0,
+    "titleEdge": 4,
+    "alertGlow": 12,
+    "badgeMix": 30,
+    "hardShadow": 0,
+    "hardShadowColor": null
+  },
+  "shading": {
+    "barTop": 6,
+    "barBottom": 30,
+    "bevel": 10,
+    "titleTop": 8,
+    "titleBottom": 30
+  },
+  "shadow": {
+    "float": "soft",
+    "cast": 8,
+    "drop": 14,
+    "blur": 36,
+    "spread": 0,
+    "alpha": 80,
+    "tint": 0,
+    "fade": 22
+  },
+  "shader": {
+    "mode": "flow",
+    "area": "bar+title",
+    "strength": 22,
+    "speed": 12,
+    "scale": 25,
+    "colors": [
+      "#5a0f0c",
+      "#a3241f"
+    ],
+    "blend": "screen",
+    "rain": {
+      "on": false,
+      "area": "bar+title",
+      "amount": 100,
+      "speed": 50,
+      "tint": "mixed",
+      "color": null
+    },
+    "overlay": {
+      "scanlines": 0,
+      "vignette": 0.3,
+      "flicker": 0,
+      "chroma": 0,
+      "bloom": 0,
+      "halo": true,
+      "grain": 0.12
+    }
+  },
+  "motion": {
+    "needsYou": {
+      "style": "glow",
+      "speed": 1.6
+    },
+    "wrapUp": {
+      "anim": "dissolve",
+      "ms": 650
+    },
+    "freshStart": {
+      "anim": "shockwave",
+      "ms": 700
+    },
+    "titleIn": {
+      "style": "fade",
+      "ms": 900
+    },
+    "trail": "off",
+    "speed": 1.0
+  },
+  "type": {
+    "family": "Geist Mono",
+    "minSize": 14,
+    "nameWeight": 700,
+    "display": "Baskerville, 'Bodoni 72', Georgia, serif",
+    "nameCase": "upper",
+    "nameTracking": 0.08,
+    "nameStyle": "normal"
+  },
+  "derived": {
+    "panel": "#12100f",
+    "raised": "#1d1a19",
+    "line": "#373432",
+    "line2": "#68645f",
+    "text2": "#cec8bd",
+    "searchFill": "#45413e",
+    "well": "#070606",
+    "barTop": "#1a1818",
+    "titleTop": "#2e2727",
+    "titleDim": "#ccc5bb",
+    "chip": "#150f0f",
+    "agentBadge": "#441917"
+  },
+  "contrast": {
+    "min": 7.85,
+    "pairs": {
+      "text/bar": 15.43,
+      "text/barTop": 13.74,
+      "text/search": 7.85,
+      "text/tabsWell": 15.72,
+      "text/statusPill": 14.74,
+      "titleText/titleFill": 14.07,
+      "titleText/titleTop": 11.36,
+      "about(dim)/titleFill": 10.58,
+      "titleText/chip": 14.74,
+      "titleText/agentBadge": 11.68,
+      "onAlert/alertFill": 10.95
+    },
+    "fixed": [],
+    "pass": true
+  }
+}

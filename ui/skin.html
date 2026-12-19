@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sw1tcher custom colors</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.sk{padding:6px 8px 4px}
+.sk .row4{display:grid;grid-template-columns:92px 1fr 84px;gap:10px;align-items:center;margin:8px 0;font-size:15px;color:var(--fg)}
+.sk input[type=color]{width:100%;height:30px;border:1px solid var(--bd2);border-radius:7px;background:none;padding:0;cursor:pointer}
+.sk .hx{font-size:14px;color:var(--fg);text-align:right}
+.sk .nm{width:100%;font:500 15px var(--mono);background:var(--bg0);color:var(--fg);border:1px solid var(--bd2);border-radius:7px;padding:5px 9px;outline:0;user-select:text;-webkit-user-select:text}
+.sk .nm:focus{border-color:var(--fg)}
+.sk .strip{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 0 0 1px var(--bd2)}
+.sk .strip span{flex:1;display:flex;align-items:center;justify-content:center;font:700 14px var(--mono)}
+.sk .msg{min-height:22px;font-size:14px;color:var(--fg)}
+.sk .msg.bad{color:var(--fgx);box-shadow:inset 3px 0 0 var(--s0);padding-left:8px}
+.sk .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.sk .btns button{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg0);color:var(--fg);font:600 14px var(--mono);cursor:pointer}
+.sk .btns button.pri{background:var(--sel);border-color:var(--fg);font-weight:700}
+.sk .btns button:disabled{opacity:.55;cursor:default}
+</style>
+</head>
+<body data-panel="skin" data-theme="gruvbox">
+<div class="box" id="box"><div class="sk">
+  <div class="dh"><b style="white-space:nowrap">Custom colors</b><span class="sub">4 colors, rest automatic</span></div>
+  <div class="row4"><label for="c-bar">Bar</label><input type="color" id="c-bar"><span class="hx" id="h-bar"></span></div>
+  <div class="row4"><label for="c-accent">Accent</label><input type="color" id="c-accent"><span class="hx" id="h-accent"></span></div>
+  <div class="row4"><label for="c-text">Text</label><input type="color" id="c-text"><span class="hx" id="h-text"></span></div>
+  <div class="row4"><label for="c-alert">Alert</label><input type="color" id="c-alert"><span class="hx" id="h-alert"></span></div>
+  <div class="row4"><label for="nm">Name</label><input class="nm" id="nm" maxlength="40" spellcheck="false" style="grid-column:2/4" value="My skin"></div>
+  <div class="strip" id="strip" aria-hidden="true"><span id="s1">bar</span><span id="s2">title</span><span id="s3">alert</span></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div class="btns"><button id="cancel" tabindex="-1">Cancel</button><button class="pri" id="save" tabindex="-1">Save skin</button></div>
+</div></div>
+<script src="shared.js"></script>
+<script src="theme.js"></script>
+<script>
+'use strict';
+/* custom colors (NOTE-V16 "Token list"): the 4 core colors; theme.js derives the rest. Moving a color previews it live
+   on the real bar + title bar (Swift relays skinPreview). Save rule: won't save under 7:1 (text on bar, and no auto-fix needed). */
+const $=id=>document.getElementById(id), K=['bar','accent','text','alert'];
+let C={bar:'#1b0f0d',accent:'#d2412c',text:'#fbf1c7',alert:'#ff5a47'}, okToSave=false, pv=0, inited=false;
+function check(){ const r=SW1THEME.resolve({id:'my-skin',colors:Object.assign({},C)}), raw=SW1THEME.cr(C.text,C.bar);
+  const moved=r.contrast.fixed.filter(f=>/^text /.test(f)).length>0;
+  okToSave=raw>=SW1THEME.MIN&&r.contrast.pass&&!moved;
+  const m=$('msg'); m.classList.toggle('bad',!okToSave);
+  const f1=x=>(Math.floor(x*10)/10).toFixed(1), dk=SW1THEME.isDark(C.bar);
+  m.textContent=raw<SW1THEME.MIN?'Text on bar is '+f1(raw)+':1. Needs 7:1 to save.':!okToSave?'Some words would be too faint. Try a '+(dk?'darker bar or brighter':'lighter bar or darker')+' text.':'Every word 7:1 or more (lowest '+f1(r.contrast.min)+':1).';
+  $('save').disabled=!okToSave;
+  const s1=$('s1'), s2=$('s2'), s3=$('s3');
+  s1.style.background=r.colors.bar; s1.style.color=r.colors.text; s2.style.background=r.colors.titleFill; s2.style.color=r.colors.titleText; s3.style.background=r.colors.alertFill; s3.style.color=r.colors.onAlert;
+  return r; }
+function show(){ K.forEach(k=>{ $('c-'+k).value=C[k]; setText($('h-'+k),C[k]); }); check(); }
+K.forEach(k=>$('c-'+k).addEventListener('input',ev=>{ const v=SW1THEME.norm(ev.target.value); if(!v) return; C[k]=v; setText($('h-'+k),v); check();
+  clearTimeout(pv); pv=setTimeout(()=>post({a:'skinPreview',colors:Object.assign({},C)}),60); }));
+$('save').addEventListener('click',()=>{ if(!check()||!okToSave) return; const name=($('nm').value||'').trim().slice(0,40)||'My skin'; clearTimeout(pv); post({a:'saveSkin',name,colors:Object.assign({},C)}); });
+$('cancel').addEventListener('click',()=>{ clearTimeout(pv); post({a:'skinCancel'}); });
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ ev.preventDefault(); clearTimeout(pv); post({a:'skinCancel'}); } else if(ev.key==='Enter'&&document.activeElement===$('nm')){ ev.preventDefault(); $('save').click(); } });
+function render(s,opened){ document.body.dataset.theme=s.theme||'gruvbox';
+  if(opened||!inited){ inited=true; const a=s.arg&&s.arg.colors; if(a) K.forEach(k=>{ const v=SW1THEME.norm(a[k]); if(v) C[k]=v; });
+    if(s.arg&&typeof s.arg.name==='string'&&s.arg.name) $('nm').value=s.arg.name.slice(0,40); show(); if(opened&&!s.reduceMotion) playOpen($('box')); } }
+watchHeight($('box')); dismissOnOutside($('box'));
+sw1Page(render);
+</script>
+</body>
+</html>
