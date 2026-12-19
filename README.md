@@ -24,7 +24,9 @@ Sw1tcher puts a thin bar on top of Ghostty and lets you find, switch and tidy yo
 
 ## Install
 
-1. Download `Sw1tcher-<version>.zip` from Releases and unzip it.
+> **Beta:** for now Sw1tcher is only here on GitHub. There's no ready-made download yet: build it (see [Build from source](#build-from-source)), then run `bash tools/package.sh` to make the zip in `dist/`. A download comes with the release.
+
+1. Unzip `Sw1tcher-<version>.zip` (from `dist/`).
 2. Open Terminal in that folder and run:
 
    ```
@@ -48,6 +50,8 @@ window-save-state = never                                       # no duplicate w
 ```
 
 Uninstall: the installer prints the exact undo lines at the end (remove the Sw1tcher block from the Ghostty config, delete /Applications/Sw1tcher.app). Ghostty stays.
+
+**If it ever messes up Ghostty** so you can't reach your terminal or your AI agent: open your agent in the Mac's built-in Terminal app (Applications → Utilities → Terminal) and have it fix things or undo the install with the lines above.
 
 ## Optional extras
 
